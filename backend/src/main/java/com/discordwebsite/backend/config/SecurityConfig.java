@@ -1,16 +1,19 @@
 
 package com.discordwebsite.backend.config;
 
+import com.discordwebsite.backend.service.DiscordOAuth2UserService;
 import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -20,6 +23,17 @@ import java.util.List;
 
 @Configuration
 public class SecurityConfig {
+
+    private final DiscordOAuth2UserService discordOAuth2UserService;
+    private final DiscordLoginFailureHandler discordLoginFailureHandler;
+
+    public SecurityConfig(
+            DiscordOAuth2UserService discordOAuth2UserService,
+            DiscordLoginFailureHandler discordLoginFailureHandler
+    ) {
+        this.discordOAuth2UserService = discordOAuth2UserService;
+        this.discordLoginFailureHandler = discordLoginFailureHandler;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -47,6 +61,24 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
+                .exceptionHandling(exception -> exception
+                        .defaultAuthenticationEntryPointFor(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                                request -> request.getRequestURI().startsWith("/api/")
+                        )
+                )
+
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .userService(discordOAuth2UserService)
+                        )
+                        .failureHandler(discordLoginFailureHandler)
+                        .defaultSuccessUrl(
+                                "http://localhost:5173/dashboard",
+                                true
+                        )
+                )
+
                 .build();
     }
 
@@ -68,7 +100,8 @@ public class SecurityConfig {
                 List.of("Content-Type")
         );
 
-        configuration.setAllowCredentials(false);
+        // Allow Spring Security session cookies
+        configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();

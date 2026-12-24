@@ -19,6 +19,10 @@ import {
   X,
 } from "lucide-react";
 
+import { Routes, Route } from "react-router-dom";
+// @ts-expect-error AccessDenied is a JSX module without a declaration file.
+import AccessDenied from "./pages/AccessDenied";
+
 import {
   Area,
   AreaChart,
@@ -37,6 +41,7 @@ import {
 } from "./services/serverApi";
 
 import "./App.css";
+import Dashboard from "./pages/DashBoard";
 
 // --------------------------------------------------
 // FORMAT HELPERS
@@ -154,7 +159,7 @@ const memories = [
 // MAIN APPLICATION
 // --------------------------------------------------
 
-function App() {
+function HomePage() {
   const [giftOpen, setGiftOpen] = useState(false);
 
   // Discord server information
@@ -480,7 +485,6 @@ function App() {
             </div>
 
             <div className="hero-actions">
-
               <a className="primary-button" href="#overview">
                 Explore our lobby
                 <ArrowUpRight size={17} />
@@ -491,6 +495,16 @@ function App() {
                 <Heart size={16} />
               </a>
 
+              <button
+                className="discord-login-button"
+                onClick={() => {
+                  window.location.href =
+                    "http://localhost:8080/oauth2/authorization/discord";
+                }}
+              >
+                <MessagesSquare size={17} />
+                Login with Discord
+              </button>
             </div>
 
           </div>
@@ -1227,6 +1241,16 @@ function App() {
       <div className="ambient-corner ambient-right" />
 
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/access-denied" element={<AccessDenied />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+    </Routes>
   );
 }
 

@@ -1162,3 +1162,35 @@
     scroll-behavior: auto !important;
   }
 }
+
+.discord-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 13px 21px;
+  border-radius: 12px;
+
+  border: 1px solid rgba(153, 136, 255, 0.45);
+
+  background: linear-gradient(
+    135deg,
+    #5865f2,
+    #7865d9
+  );
+
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.discord-login-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(88, 101, 242, 0.35);
+  filter: brightness(1.12);
+}
