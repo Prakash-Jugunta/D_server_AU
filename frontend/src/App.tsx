@@ -1134,8 +1134,10 @@ function HomePage() {
             A Christmas surprise from one gamer to the rest
             of the squad.
           </span>
+          
 
         </section>
+        
 
       </main>
 
@@ -1242,6 +1244,7 @@ function HomePage() {
 
     </div>
   );
+  
 }
 
 function App() {

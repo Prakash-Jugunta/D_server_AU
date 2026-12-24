@@ -1,0 +1,393 @@
+
+.vii-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 700px;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  text-align: center;
+  color: #fff4fc;
+  background: linear-gradient(150deg, #261d46, #49346d 55%, #8c608e);
+  font-family: "Trebuchet MS", sans-serif;
+}
+
+/* Sparkles */
+
+.vii-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.vii-sparkles span {
+  position: absolute;
+  top: -20px;
+  color: #ffe6ad;
+  opacity: 0.8;
+  animation: vii-fall 9s linear infinite;
+}
+
+@keyframes vii-fall {
+  to {
+    transform: translateY(780px) rotate(360deg);
+  }
+}
+
+.vii-header,
+.vii-stage,
+.vii-bracelet-section,
+.vii-reaction,
+.vii-gift,
+.vii-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Header */
+
+.vii-header > span,
+.vii-small-heading {
+  color: #f6d9a4;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.vii-header h2 {
+  margin: 12px 0 7px;
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 4vw, 36px);
+  color: #ffe6c5;
+}
+
+.vii-header p {
+  color: #e4cce9;
+  font-size: 13px;
+}
+
+/* Stage */
+
+.vii-stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 260px;
+  margin: 25px auto;
+  overflow: hidden;
+  border: 2px solid #d9b8eb;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #a68bc8, #554477 70%, #33264f);
+  box-shadow: 0 10px 30px #120b2c77;
+}
+
+.vii-moon {
+  position: absolute;
+  top: 15px;
+  right: 20%;
+  color: #fff2c9;
+  font-size: 36px;
+}
+
+.vii-star {
+  position: absolute;
+  color: #ffe8ac;
+  animation: vii-twinkle 2s ease-in-out infinite;
+}
+
+.star-one {
+  top: 30px;
+  left: 20%;
+}
+
+.star-two {
+  top: 70px;
+  right: 13%;
+  animation-delay: 0.5s;
+}
+
+.star-three {
+  top: 18px;
+  left: 55%;
+  animation-delay: 1s;
+}
+
+@keyframes vii-twinkle {
+  50% {
+    opacity: 0.3;
+    transform: scale(1.4);
+  }
+}
+
+/* Decorative portrait */
+
+.vii-portrait {
+  position: absolute;
+  z-index: 2;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vii-portrait-frame {
+  width: 120px;
+  padding: 7px;
+  border: 3px solid #f4d69e;
+  border-radius: 65px 65px 12px 12px;
+  background: #e9c5d9;
+  box-shadow: 0 0 25px #ffe2b566;
+}
+
+.vii-portrait-art {
+  position: relative;
+  height: 125px;
+  overflow: hidden;
+  border-radius: 55px 55px 8px 8px;
+  background: linear-gradient(160deg, #e8c2d9, #9b729e);
+}
+
+.vii-hair {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  right: 16px;
+  height: 55px;
+  border-radius: 50% 50% 30% 30%;
+  color: #9a604b;
+  background: #9a604b;
+}
+
+.vii-face {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  width: 42px;
+  height: 54px;
+  border-radius: 45%;
+  background: #f6d1bb;
+}
+
+.vii-eyes {
+  display: block;
+  margin-top: 19px;
+  color: #47313d;
+  font-size: 9px;
+}
+
+.vii-smile {
+  display: block;
+  color: #a34d62;
+}
+
+.vii-outfit {
+  position: absolute;
+  bottom: -22px;
+  left: 23px;
+  width: 60px;
+  height: 65px;
+  border-radius: 30px 30px 0 0;
+  background: #b47ca9;
+  color: #f7dfad;
+  font-size: 24px;
+}
+
+.vii-portrait-label {
+  display: block;
+  padding: 5px 0;
+  color: #65456b;
+  font-size: 7px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* Stage decorations */
+
+.vii-stage-decor {
+  position: absolute;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  font-size: 30px;
+}
+
+.vii-stage-ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 8px 0;
+  color: #fff2c9;
+  background: #f1e5f5;
+}
+
+/* Bracelets */
+
+.vii-bracelet-section {
+  margin: 25px 0;
+}
+
+.vii-bracelets {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.vii-bead {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #f4dcae;
+  border-radius: 50%;
+  color: #63456d;
+  background: #f8e1ed;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 8px #120b2c55;
+  transition: transform 0.2s;
+}
+
+.vii-bead:nth-child(even) {
+  background: #e5d3f6;
+}
+
+.vii-bead:hover {
+  transform: translateY(-6px) rotate(10deg);
+}
+
+/* Reaction */
+
+.vii-reaction {
+  margin: 0 auto 15px;
+  padding: 9px 16px;
+  border: 1px solid #f1d5b1;
+  border-radius: 20px;
+  color: #ffe9d0;
+  background: #654b79;
+  cursor: pointer;
+}
+
+/* Gift */
+
+.vii-gift {
+  width: min(400px, 95%);
+  min-height: 190px;
+  margin: 20px auto;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 2px solid #e6c28e;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #674c7d, #35274f);
+  box-shadow: 0 10px 25px #10092388;
+}
+
+.vii-gift-icon {
+  font-size: 48px;
+  animation: vii-gift-bounce 2s ease-in-out infinite;
+}
+
+@keyframes vii-gift-bounce {
+  50% {
+    transform: translateY(-9px) rotate(5deg);
+  }
+}
+
+.vii-gift h3 {
+  color: #ffe4b4;
+}
+
+.vii-gift p {
+  color: #e6d2ed;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.vii-gift button {
+  padding: 11px 20px;
+  border: 1px solid #ffe1aa;
+  border-radius: 25px;
+  color: #49335f;
+  background: #f4d6a4;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.vii-gift button:hover {
+  transform: scale(1.05);
+}
+
+/* Letter */
+
+.vii-letter {
+  animation: vii-reveal 0.7s ease both;
+}
+
+@keyframes vii-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vii-letter > span {
+  color: #f5d5a1;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.vii-letter h3 {
+  font-family: Georgia, serif;
+  font-size: 24px;
+}
+
+.vii-letter p {
+  color: #f0dff0;
+}
+
+.vii-signature {
+  margin-top: 16px;
+  color: #f5d6a4;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.vii-letter-decoration {
+  margin-top: 15px;
+  font-size: 21px;
+}
+
+.vii-footer {
+  margin-top: 20px;
+  color: #e8d0ed;
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+  .vii-card {
+    padding: 24px 12px;
+  }
+
+  .vii-stage {
+    height: 235px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .vii-sparkles span,
+  .vii-star,
+  .vii-gift-icon {
+    animation: none;
+  }
+}
