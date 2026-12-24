@@ -4,6 +4,7 @@ package com.discordwebsite.backend.config;
 import com.discordwebsite.backend.service.DiscordOAuth2UserService;
 import jakarta.servlet.DispatcherType;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,6 +28,9 @@ public class SecurityConfig {
     private final DiscordOAuth2UserService discordOAuth2UserService;
     private final DiscordLoginFailureHandler discordLoginFailureHandler;
 
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
     public SecurityConfig(
             DiscordOAuth2UserService discordOAuth2UserService,
             DiscordLoginFailureHandler discordLoginFailureHandler
@@ -45,19 +49,16 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Allow internal error dispatches.
                         .dispatcherTypeMatchers(
                                 DispatcherType.ERROR
                         ).permitAll()
 
-                        // Public GET API endpoints.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/server/**",
                                 "/api/analytics/**"
                         ).permitAll()
 
-                        // Protect everything else.
                         .anyRequest().authenticated()
                 )
 
@@ -74,7 +75,7 @@ public class SecurityConfig {
                         )
                         .failureHandler(discordLoginFailureHandler)
                         .defaultSuccessUrl(
-                                "http://localhost:5173/dashboard",
+                                frontendUrl + "/dashboard",
                                 true
                         )
                 )
@@ -85,29 +86,37 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration =
-                new CorsConfiguration();
+        CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+                List.of(
+                        "http://localhost:5173",
+                        "https://d-server-au.vercel.app"
+                )
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "OPTIONS")
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS"
+                )
         );
 
         configuration.setAllowedHeaders(
-                List.of("Content-Type")
+                List.of("*")
         );
 
-        // Allow Spring Security session cookies
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration(
-                "/api/**",
+                "/**",
                 configuration
         );
 
