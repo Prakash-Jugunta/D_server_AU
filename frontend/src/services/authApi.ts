@@ -1,7 +1,5 @@
 
-const API_BASE_URL = (
-    import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
-).replace(/\/$/, "");
+export const API_BASE_URL = "";
 
 export interface DiscordUser {
     id: string;
@@ -30,5 +28,3 @@ export async function getCurrentUser(): Promise<DiscordUser> {
 
     return response.json();
 }
-
-export { API_BASE_URL };
