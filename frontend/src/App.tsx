@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import SnakeGame from "./components/games/SnakeGame";
 
 import {
   Activity,
@@ -420,6 +421,7 @@ function App() {
         <nav className="nav-links">
           <a href="#overview">Overview</a>
           <a href="#activity">Activity</a>
+          <a href="#games">Games</a>
           <a href="#crew">The crew</a>
           <a href="#memories">Memories</a>
         </nav>
@@ -953,6 +955,34 @@ function App() {
               {" · "}Refreshes every 30 minutes
             </p>
           )}
+
+        </section>
+
+        {/* GAMES */}
+
+        <section className="section games-section" id="games">
+
+          <div className="section-heading">
+
+            <div>
+              <span className="section-kicker">
+                THE LOBBY ARCADE
+              </span>
+
+              <h2>Let's play something.</h2>
+
+              <p>
+                Take a break from the chaos and challenge yourself.
+              </p>
+            </div>
+
+          </div>
+
+          <article className="panel games-panel">
+
+            <SnakeGame />
+
+          </article>
 
         </section>
 
