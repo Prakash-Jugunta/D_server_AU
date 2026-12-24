@@ -1,0 +1,454 @@
+
+.silky-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 700px;
+  padding: 32px 22px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  text-align: center;
+  color: #795c8c;
+  background:
+    radial-gradient(circle at 15% 15%, #fff 0 2px, transparent 3px),
+    linear-gradient(145deg, #fff0f7, #eee8ff 55%, #e5f5ff);
+  font-family: "Trebuchet MS", sans-serif;
+}
+
+/* Floating decorations */
+
+.silky-decorations {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.silky-floating {
+  position: absolute;
+  top: -20px;
+  color: #e6a9d1;
+  opacity: 0.75;
+  animation: silky-fall 9s linear infinite;
+}
+
+.silky-float-1 {
+  color: white;
+}
+
+.silky-float-2 {
+  color: #b9a5e9;
+}
+
+.silky-float-3 {
+  color: #f5b7d7;
+}
+
+@keyframes silky-fall {
+  to {
+    transform: translateY(780px) rotate(360deg);
+  }
+}
+
+/* Heading */
+
+.silky-heading,
+.silky-village,
+.silky-reaction,
+.silky-letter-scene,
+.silky-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.silky-eyebrow {
+  color: #c17ea9;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.silky-heading h2 {
+  margin: 13px 0 7px;
+  color: #a66ca9;
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 4vw, 37px);
+}
+
+.silky-heading p {
+  margin: 0;
+  color: #987fa8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.silky-stars {
+  margin-top: 13px;
+  color: #e5a5c8;
+  font-size: 16px;
+}
+
+/* Christmas village */
+
+.silky-village {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  height: 265px;
+  margin: 25px auto 18px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 15%, #fff8d9 0 4%, transparent 5%),
+    linear-gradient(180deg, #c8d9f7, #f5dff0 70%, #fff9fc);
+  box-shadow: 0 10px 25px #bca5d633;
+}
+
+.silky-moon {
+  position: absolute;
+  top: 15px;
+  right: 28%;
+  color: #fff5c4;
+  font-size: 35px;
+}
+
+.silky-cloud {
+  position: absolute;
+  color: #fff;
+  opacity: 0.8;
+  font-size: 32px;
+}
+
+.cloud-one {
+  top: 25px;
+  left: 15%;
+}
+
+.cloud-two {
+  top: 55px;
+  right: 10%;
+  font-size: 23px;
+}
+
+.silky-house {
+  position: absolute;
+  top: 65px;
+  font-size: 48px;
+  filter: drop-shadow(0 4px 3px #9b7caa44);
+}
+
+.silky-house small {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #f5a8d1;
+  font-size: 16px;
+}
+
+.house-one {
+  left: 7%;
+}
+
+.house-two {
+  right: 7%;
+  top: 80px;
+  font-size: 38px;
+}
+
+.silky-village-tree {
+  position: absolute;
+  bottom: 36px;
+  font-size: 54px;
+  animation: silky-tree-sway 3s ease-in-out infinite;
+}
+
+.tree-left {
+  left: 2%;
+}
+
+.tree-right {
+  right: 2%;
+  animation-delay: 0.8s;
+}
+
+@keyframes silky-tree-sway {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+/* Kittens */
+
+.silky-kitten-family {
+  position: absolute;
+  z-index: 3;
+  bottom: 38px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+.silky-kitten {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: silky-kitten-bounce 2.4s ease-in-out infinite;
+}
+
+.kitten-2 {
+  animation-delay: 0.4s;
+}
+
+.kitten-3 {
+  animation-delay: 0.8s;
+}
+
+@keyframes silky-kitten-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.silky-kitten-emoji {
+  display: block;
+  font-size: 65px;
+  filter: drop-shadow(0 5px 4px #a58bb355);
+  transition: transform 0.25s;
+}
+
+.silky-kitten:hover .silky-kitten-emoji {
+  transform: scale(1.2) rotate(-8deg);
+}
+
+.silky-kitten-name {
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: #a56c9f;
+  background: #fff8fd;
+  font-size: 10px;
+  font-weight: bold;
+  box-shadow: 0 3px 8px #aa8cbb22;
+}
+
+.silky-ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #fffaff;
+  font-size: 17px;
+}
+
+/* Reactions */
+
+.silky-reaction {
+  margin: 8px auto 15px;
+  padding: 10px 16px;
+  border: 1px solid #efc6dc;
+  border-radius: 24px;
+  color: #a66ca9;
+  background: #fffaff;
+  cursor: pointer;
+}
+
+/* Envelope */
+
+.silky-letter-scene {
+  width: min(420px, 95%);
+  margin: 25px auto 0;
+  padding: 15px 0;
+}
+
+.silky-envelope {
+  position: relative;
+  min-height: 220px;
+  padding: 13px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #f4bdd9, #d9c5f3);
+  box-shadow: 0 12px 25px #a98ab344;
+}
+
+.silky-letter {
+  position: relative;
+  z-index: 2;
+  min-height: 190px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: #fffdf9;
+  transition: transform 0.7s ease;
+}
+
+.letter-opened .silky-letter {
+  transform: translateY(-18px);
+}
+
+.silky-letter-closed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+}
+
+.silky-letter-heart {
+  color: #e9a2c8;
+  font-size: 29px;
+}
+
+.silky-letter h3 {
+  margin: 10px 0;
+  color: #ad7ba9;
+  font-family: Georgia, serif;
+  font-size: 21px;
+}
+
+.silky-letter p {
+  color: #927b9e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.silky-letter button {
+  margin-top: 8px;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 24px;
+  color: white;
+  background: #d99abd;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.silky-letter button:hover {
+  transform: scale(1.05);
+  background: #c580ad;
+}
+
+/* Open letter */
+
+.silky-letter-content {
+  padding: 5px;
+  animation: silky-reveal 0.8s ease both;
+}
+
+@keyframes silky-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.silky-letter-holiday {
+  color: #d58db9;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.silky-letter-content h3 {
+  font-size: 23px;
+}
+
+.silky-letter-signature {
+  margin-top: 17px;
+  color: #bd83ac;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.silky-letter-kittens {
+  margin-top: 12px;
+  font-size: 24px;
+}
+
+.silky-envelope-front {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  border-radius: 0 0 13px 13px;
+  color: white;
+  background: #d99ec3;
+  font-size: 18px;
+}
+
+/* Footer */
+
+.silky-footer {
+  margin-top: 22px;
+  color: #b18caf;
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+  .silky-card {
+    padding: 25px 12px;
+  }
+
+  .silky-village {
+    height: 235px;
+  }
+
+  .silky-kitten-family {
+    gap: 3px;
+  }
+
+  .silky-kitten-emoji {
+    font-size: 48px;
+  }
+
+  .silky-house {
+    font-size: 38px;
+  }
+
+  .silky-village-tree {
+    font-size: 42px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .silky-floating,
+  .silky-kitten,
+  .silky-village-tree {
+    animation: none;
+  }
+
+  .silky-letter {
+    transition: none;
+  }
+}

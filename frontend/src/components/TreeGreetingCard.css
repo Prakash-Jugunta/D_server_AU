@@ -1,0 +1,315 @@
+
+.tree-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 650px;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  text-align: center;
+  color: #effff1;
+  background: linear-gradient(180deg, #102b3b, #174b45 65%, #102e32);
+  font-family: "Trebuchet MS", sans-serif;
+}
+
+.tree-header,
+.tree-forest,
+.tree-present,
+.tree-footer,
+.tree-reaction {
+  position: relative;
+  z-index: 2;
+}
+
+.tree-header > span {
+  color: #f6d879;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.tree-header h2 {
+  margin: 12px 0 6px;
+  font-size: clamp(23px, 4vw, 34px);
+  color: #fff0b9;
+}
+
+.tree-header p {
+  color: #c5e8d7;
+  font-size: 14px;
+}
+
+.tree-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tree-snow span {
+  position: absolute;
+  top: -20px;
+  color: white;
+  opacity: 0.8;
+  animation: tree-snowfall 9s linear infinite;
+}
+
+@keyframes tree-snowfall {
+  to {
+    transform: translateY(750px) rotate(360deg);
+  }
+}
+
+/* Christmas forest */
+
+.tree-forest {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 230px;
+  margin: 25px auto 15px;
+  overflow: hidden;
+  border: 2px solid #6da58c;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #9bcbd0, #d6edf0 65%, #b9d9d2);
+}
+
+.forest-tree {
+  position: absolute;
+  font-size: 65px;
+  animation: forest-sway 3s ease-in-out infinite;
+}
+
+.tree-one {
+  left: 5%;
+  bottom: 35px;
+}
+
+.tree-two {
+  right: 5%;
+  bottom: 35px;
+  animation-delay: 0.8s;
+}
+
+.tree-three {
+  left: 43%;
+  top: 10px;
+  font-size: 42px;
+  opacity: 0.9;
+}
+
+@keyframes forest-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.tree-game-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tree-game-badges span {
+  padding: 6px 9px;
+  border: 1px solid #ffffff88;
+  border-radius: 7px;
+  color: white;
+  background: #234e48cc;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.tree-dogs {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.tree-dog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: dog-bounce 2s ease-in-out infinite;
+}
+
+.tree-dog:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.tree-dog:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes dog-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.dog-character {
+  font-size: 48px;
+  filter: drop-shadow(0 5px 3px #33564c55);
+}
+
+.tree-dog:hover .dog-character {
+  transform: scale(1.25) rotate(-8deg);
+}
+
+.dog-name {
+  margin-top: 3px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: #fff;
+  background: #28594c;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.forest-ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #f4fbf5;
+  font-size: 17px;
+}
+
+/* Reactions */
+
+.tree-reaction {
+  margin: 8px auto 15px;
+  padding: 9px 15px;
+  border: 1px solid #9bc9a9;
+  border-radius: 20px;
+  color: #f5ffe9;
+  background: #28634e;
+  cursor: pointer;
+}
+
+/* Mystery present */
+
+.tree-present {
+  width: min(390px, 95%);
+  min-height: 190px;
+  margin: 20px auto;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 2px solid #e3c879;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #225b48, #173e3d);
+  box-shadow: 0 10px 25px #061e1b88;
+}
+
+.present-emoji {
+  font-size: 48px;
+  animation: gift-bounce 2s ease-in-out infinite;
+}
+
+@keyframes gift-bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-8px) rotate(5deg); }
+}
+
+.tree-present h3 {
+  color: #ffe9a7;
+  font-size: 20px;
+}
+
+.tree-present p {
+  color: #d5eadd;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.tree-present button {
+  margin-top: 10px;
+  padding: 12px 22px;
+  border: 2px solid #f6db83;
+  border-radius: 8px;
+  color: #173e32;
+  background: #f6db83;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.tree-present button:hover {
+  transform: scale(1.05);
+  background: #fff0b8;
+}
+
+.tree-letter > span {
+  color: #f6db83;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.tree-letter h3 {
+  font-size: 25px;
+}
+
+.tree-signature {
+  margin-top: 18px;
+  color: #f6dca0;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.tree-reward {
+  margin-top: 20px;
+  padding: 10px;
+  border: 1px dashed #e5ca75;
+  border-radius: 8px;
+  color: #f9e9b1;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.tree-footer {
+  margin-top: 20px;
+  color: #b9ddc4;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .tree-card {
+    padding: 25px 10px;
+  }
+
+  .tree-dogs {
+    gap: 5px;
+  }
+
+  .dog-character {
+    font-size: 39px;
+  }
+
+  .tree-forest {
+    height: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-snow span,
+  .tree-dog,
+  .forest-tree,
+  .present-emoji {
+    animation: none;
+  }
+}

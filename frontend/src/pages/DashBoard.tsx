@@ -1,7 +1,24 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
+import { Bell, X } from "lucide-react";
 import "./DashBoard.css";
+
 import { getCurrentUser, type DiscordUser } from "../services/authApi";
+
+import SilkypinGreetingCard from "../components/SilkypinGreetingCard";
+import TreeGreetingCard from "../components/TreeGreetingCard";
+import ViiGreetingCard from "../components/ViiGreetingCard";
+import RoxxGreetingCard from "../components/RoxxGreetingCard";
+import RuGreetingCard from "../components/RuGreetingCard";
+import JkGreetingCard from "../components/JkGreetingCard";
+
+const SILKYPIN_DISCORD_ID = "1474366921859399722";
+const TREE_DISCORD_ID = "1113772343207141406";
+const VII_DISCORD_ID = "839900141900922911";
+const ROXX_DISCORD_ID = "1495085350710939670";
+const RU_DISCORD_ID = "1387064264552087673";
+const JK_DISCORD_ID = "863071631961620500";
 
 const snowflakes = Array.from({ length: 55 }, (_, i) => ({
   id: i,
@@ -16,29 +33,114 @@ function DashBoard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Greeting popup
+  const [greetingOpen, setGreetingOpen] = useState(false);
+  const [cardOpened, setCardOpened] = useState(false);
+
+  // Draggable letter for the default greeting
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const dragStartY = useRef(0);
+  const currentDragOffset = useRef(0);
+
+  // Identify the logged-in member
+  const isSilkypin = user?.id === SILKYPIN_DISCORD_ID;
+  const isTree = user?.id === TREE_DISCORD_ID;
+  const isVii = user?.id === VII_DISCORD_ID;
+  const isRoxx = user?.id === ROXX_DISCORD_ID;
+  const isRu = user?.id === RU_DISCORD_ID;
+  const isJk = user?.id === JK_DISCORD_ID;
+
+  // Load Discord profile
   useEffect(() => {
     async function loadProfile() {
       try {
         const data = await getCurrentUser();
         setUser(data);
-      } 
-catch (err) {
-    if (err instanceof Error && err.message === "UNAUTHENTICATED") {
-        window.location.href =
+      } catch (err) {
+        if (
+          err instanceof Error &&
+          err.message === "UNAUTHENTICATED"
+        ) {
+          window.location.href =
             "http://localhost:8080/oauth2/authorization/discord";
-        return;
-    }
+          return;
+        }
 
-    setError("Unable to load your Discord profile.");
-    console.error(err);
-}
-      finally {
+        setError("Unable to load your Discord profile.");
+        console.error(err);
+      } finally {
         setLoading(false);
       }
     }
 
     loadProfile();
   }, []);
+
+  // Open greeting popup
+  const openGreeting = () => {
+    setGreetingOpen(true);
+    setCardOpened(false);
+    setDragOffset(0);
+    currentDragOffset.current = 0;
+    setIsDragging(false);
+  };
+
+  // Close greeting popup
+  const closeGreeting = () => {
+    setGreetingOpen(false);
+    setCardOpened(false);
+    setDragOffset(0);
+    currentDragOffset.current = 0;
+    setIsDragging(false);
+  };
+
+  // Drag begins
+  const handleDragStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (cardOpened) return;
+
+    dragStartY.current = e.clientY;
+    currentDragOffset.current = 0;
+
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  // Letter follows pointer
+  const handleDragMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || cardOpened) return;
+
+    const distance = e.clientY - dragStartY.current;
+
+    // Only allow upward movement
+    const offset = Math.max(-220, Math.min(0, distance));
+
+    currentDragOffset.current = offset;
+    setDragOffset(offset);
+  };
+
+  // Drag ends
+  const handleDragEnd = () => {
+    if (!isDragging) return;
+
+    setIsDragging(false);
+
+    if (currentDragOffset.current < -100) {
+      setCardOpened(true);
+      setDragOffset(0);
+    } else {
+      setDragOffset(0);
+      currentDragOffset.current = 0;
+    }
+  };
+
+  // Button alternative to dragging
+  const handleOpenCard = () => {
+    setCardOpened(true);
+    setDragOffset(0);
+    currentDragOffset.current = 0;
+  };
 
   return (
     <div className="member-dashboard">
@@ -71,8 +173,20 @@ catch (err) {
       <div className="pine-decoration pine-left">🌲</div>
       <div className="pine-decoration pine-right">🌲</div>
 
+      {/* Christmas notification */}
+      <button
+        className="greeting-notification"
+        onClick={openGreeting}
+        aria-label="Open your Christmas greeting"
+      >
+        <Bell size={19} />
+        <span>You have a Christmas greeting!</span>
+        <span className="notification-dot">1</span>
+      </button>
+
       <div className="dashboard-layout">
 
+        {/* Main dashboard */}
         <section className="dashboard-main">
 
           {/* Navigation */}
@@ -83,7 +197,7 @@ catch (err) {
             <a href="/game">Game</a>
           </nav>
 
-          {/* Greeting */}
+          {/* Main greeting */}
           <main className="dashboard-greeting">
 
             <div className="christmas-ornaments" aria-hidden="true">
@@ -96,6 +210,7 @@ catch (err) {
             </div>
 
             <div className="greeting-content">
+
               <span className="dashboard-eyebrow">
                 ✦ YOUR COMMUNITY SPACE ✦
               </span>
@@ -119,10 +234,9 @@ catch (err) {
                 <span>May your days be merry and bright</span>
                 <span>🎁</span>
               </div>
+
             </div>
-
           </main>
-
         </section>
 
         {/* Discord profile */}
@@ -152,7 +266,9 @@ catch (err) {
                   VERIFIED MEMBER
                 </span>
 
-                <h2>{user.globalName || user.username}</h2>
+                <h2>
+                  {user.globalName || user.username}
+                </h2>
 
                 <p>@{user.username}</p>
 
@@ -183,10 +299,226 @@ catch (err) {
             </div>
 
           </div>
-
         </aside>
 
       </div>
+
+      {/* =====================================
+          CHRISTMAS GREETING POPUP
+      ===================================== */}
+
+      {greetingOpen && (
+        <div
+          className="greeting-overlay"
+          onClick={closeGreeting}
+        >
+
+          <div
+            className={`greeting-modal ${
+              isSilkypin
+                ? "silkypin-modal"
+                : isTree
+                  ? "tree-modal"
+                  : isVii
+                    ? "vii-modal"
+                    : isRoxx
+                      ? "roxx-modal"
+                      : isRu
+                        ? "ru-modal"
+                        : isJk
+                          ? "jk-modal"
+                          : ""
+            }`}
+            onClick={(event) => event.stopPropagation()}
+          >
+
+            {/* Close button */}
+            <button
+              className="greeting-close"
+              onClick={closeGreeting}
+              aria-label="Close greeting"
+            >
+              <X size={22} />
+            </button>
+
+            {/* MEMBER 1: SILKYPIN */}
+            {isSilkypin ? (
+              <SilkypinGreetingCard />
+
+            ) : isTree ? (
+
+              /* MEMBER 2: TREE */
+              <TreeGreetingCard />
+
+            ) : isVii ? (
+
+              /* MEMBER 3: VII */
+              <ViiGreetingCard />
+
+            ) : isRoxx ? (
+
+              /* MEMBER 4: ROXX */
+              <RoxxGreetingCard />
+
+            ) : isRu ? (
+
+              /* MEMBER 5: RU */
+              <RuGreetingCard />
+
+            ) : isJk ? (
+
+              /* MEMBER 6: JK */
+              <JkGreetingCard />
+
+            ) : (
+
+              /* DEFAULT GREETING FOR EVERYONE ELSE */
+              <>
+                <div className="modal-snow">
+                  ❄ ✦ ❄ ✧ ❄
+                </div>
+
+                <span className="modal-eyebrow">
+                  A LITTLE CHRISTMAS SURPRISE
+                </span>
+
+                <h2>
+                  You've got a greeting! 🎄
+                </h2>
+
+                {/* Envelope scene */}
+                <div
+                  className={`envelope-scene ${
+                    cardOpened ? "is-open" : ""
+                  }`}
+                >
+
+                  <div className="envelope">
+
+                    {/* Letter */}
+                    <div
+                      className={`envelope-letter ${
+                        isDragging ? "is-dragging" : ""
+                      }`}
+                      onPointerDown={handleDragStart}
+                      onPointerMove={handleDragMove}
+                      onPointerUp={handleDragEnd}
+                      onPointerCancel={handleDragEnd}
+                      style={
+                        !cardOpened && dragOffset !== 0
+                          ? {
+                              transform: `translateY(${dragOffset}px)`,
+                            }
+                          : undefined
+                      }
+                    >
+
+                      {!cardOpened ? (
+                        <>
+                          <div className="letter-lines">
+                            <span />
+                            <span />
+                            <span />
+                            <span />
+                            <span />
+                          </div>
+
+                          <span className="letter-hint">
+                            A little surprise...
+                          </span>
+                        </>
+                      ) : (
+                        <div className="letter-greeting">
+
+                          <span className="letter-holiday">
+                            ❄ MERRY CHRISTMAS ❄
+                          </span>
+
+                          <h2>
+                            Dear{" "}
+                            {user?.globalName ||
+                              user?.username ||
+                              "Friend"},
+                          </h2>
+
+                          <p>
+                            May your Christmas be filled with
+                            laughter, happiness and unforgettable
+                            memories.
+                          </p>
+
+                          <p>
+                            Thank you for being a part of our
+                            little community. Here's to many
+                            more wonderful moments together!
+                          </p>
+
+                          <div className="letter-signature">
+                            With love, your community ❤️
+                          </div>
+
+                          <span className="letter-tree">
+                            🎄
+                          </span>
+
+                        </div>
+                      )}
+
+                    </div>
+
+                    {/* Envelope body */}
+                    <div className="envelope-back" />
+                    <div className="envelope-front" />
+
+                    {/* Envelope flap */}
+                    <div className="envelope-flap" />
+
+                    {/* Sparkles */}
+                    <span className="envelope-sparkle sparkle-one">
+                      ✦
+                    </span>
+
+                    <span className="envelope-sparkle sparkle-two">
+                      ✧
+                    </span>
+
+                    {/* Decorative pencils */}
+                    <div className="envelope-pencil pencil-left">
+                      ✏️
+                    </div>
+
+                    <div className="envelope-pencil pencil-right">
+                      ✏️
+                    </div>
+
+                  </div>
+
+                  {/* Open card button */}
+                  {!cardOpened ? (
+                    <button
+                      className="envelope-open-button"
+                      onClick={handleOpenCard}
+                    >
+                      Open your Christmas letter ✨
+                    </button>
+                  ) : (
+                    <p className="envelope-footer">
+                      A little Christmas magic, just for you. 🎁
+                    </p>
+                  )}
+
+                </div>
+
+                <p className="modal-footer">
+                  Made with ❤️ and a little Christmas magic.
+                </p>
+              </>
+            )}
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

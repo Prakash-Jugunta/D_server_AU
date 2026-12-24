@@ -1,0 +1,508 @@
+
+.jk-card {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin: auto;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  color: #fff;
+  background: #10091d;
+  font-family: inherit;
+  isolation: isolate;
+  box-shadow: 0 0 45px rgba(190, 60, 255, 0.2);
+}
+
+.jk-rainbow-glow {
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg,
+    #ff0055,
+    #ff9900,
+    #ffff00,
+    #00ff99,
+    #00ccff,
+    #9933ff,
+    #ff0055
+  );
+  filter: blur(90px);
+  opacity: 0.17;
+  animation: jk-rainbow-rotate 15s linear infinite;
+}
+
+@keyframes jk-rainbow-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.jk-content {
+  position: relative;
+  z-index: 1;
+}
+
+.jk-floating-number {
+  position: absolute;
+  z-index: -1;
+  color: rgba(255, 255, 255, 0.055);
+  font-size: 100px;
+  font-weight: 1000;
+  pointer-events: none;
+  animation: jk-float 5s ease-in-out infinite;
+}
+
+.jk-number-one {
+  top: 210px;
+  left: -15px;
+}
+
+.jk-number-two {
+  top: 650px;
+  right: -15px;
+  animation-delay: 1s;
+}
+
+.jk-number-three {
+  bottom: 180px;
+  left: 20px;
+  animation-delay: 2s;
+}
+
+@keyframes jk-float {
+  50% {
+    transform: translateY(-15px) rotate(8deg);
+  }
+}
+
+.jk-top-label {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #ffcf70;
+  font-weight: 900;
+}
+
+.jk-header {
+  text-align: center;
+  padding: 28px 0 15px;
+}
+
+.jk-crown {
+  font-size: 43px;
+  animation: jk-crown-bounce 2s ease-in-out infinite;
+}
+
+@keyframes jk-crown-bounce {
+  50% {
+    transform: translateY(-8px) rotate(5deg);
+  }
+}
+
+.jk-header h1 {
+  margin: 10px 0;
+  font-size: clamp(25px, 6vw, 40px);
+  font-weight: 1000;
+  letter-spacing: 2px;
+  background: linear-gradient(
+    90deg,
+    #ff4d88,
+    #ffb347,
+    #fff36b,
+    #61ffbc,
+    #62caff,
+    #c58aff
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.jk-subtitle {
+  color: #c5b6d8;
+  font-size: 13px;
+}
+
+.jk-avatar {
+  width: 115px;
+  height: 115px;
+  margin: 20px auto 30px;
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(
+    135deg,
+    #ff3e8b,
+    #ffbd45,
+    #69ffb7,
+    #5ac8ff,
+    #b66aff
+  );
+  box-shadow: 0 0 30px rgba(218, 90, 255, 0.4);
+  position: relative;
+}
+
+.jk-avatar-inner {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #1c112c;
+  border-radius: 50%;
+  font-size: 55px;
+}
+
+.jk-status {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  background: #ff347f;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.jk-title-box {
+  padding: 22px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.jk-title-box span {
+  color: #ffd76d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.jk-title-box h2 {
+  margin: 12px 0 7px;
+  font-size: clamp(19px, 5vw, 28px);
+  background: linear-gradient(90deg, #ff63a7, #c18aff, #62d9ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.jk-title-box p {
+  color: #c6b7d7;
+  font-size: 12px;
+}
+
+.jk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.jk-stat {
+  padding: 16px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.jk-stat-icon {
+  font-size: 22px;
+}
+
+.jk-stat strong {
+  font-size: 23px;
+  color: #ff8bd0;
+}
+
+.jk-stat small {
+  color: #bbaacb;
+  font-size: 8px;
+  text-align: center;
+  letter-spacing: 1px;
+  font-weight: 900;
+}
+
+.jk-achievements {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.jk-achievements h3,
+.jk-roast-section h3,
+.jk-gift-section h3 {
+  font-size: 14px;
+  text-align: center;
+  letter-spacing: 1px;
+  color: #ffd77b;
+}
+
+.jk-achievement {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.jk-achievement:last-child {
+  border-bottom: none;
+}
+
+.jk-achievement > span {
+  font-size: 26px;
+}
+
+.jk-achievement div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jk-achievement strong {
+  font-size: 12px;
+}
+
+.jk-achievement small {
+  font-size: 10px;
+  color: #b9a9cb;
+}
+
+.jk-roast-section {
+  margin-top: 22px;
+  padding: 22px 16px;
+  text-align: center;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 37, 105, 0.15),
+    rgba(147, 51, 255, 0.16)
+  );
+  border: 1px solid rgba(255, 91, 166, 0.3);
+}
+
+.jk-roast-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.jk-roast-heading h3 {
+  margin: 0 0 18px;
+}
+
+.jk-roast-heading span {
+  font-size: 20px;
+}
+
+.jk-button {
+  border: none;
+  border-radius: 30px;
+  padding: 13px 25px;
+  color: white;
+  background: linear-gradient(90deg, #ff287f, #9e45ff);
+  font-weight: 1000;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(255, 40, 127, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.jk-button:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 25px rgba(255, 40, 127, 0.5);
+}
+
+.jk-roast-message {
+  padding: 15px;
+  margin-top: 10px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  animation: jk-reveal 0.4s ease;
+}
+
+@keyframes jk-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.jk-roast-message > span {
+  color: #ff7eb8;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.jk-roast-message p {
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 800;
+}
+
+.jk-small-button {
+  padding: 9px 16px;
+  font-size: 10px;
+}
+
+.jk-roast-counter {
+  display: block;
+  margin-top: 14px;
+  font-size: 9px;
+  color: #bbaacb;
+  letter-spacing: 2px;
+}
+
+.jk-gift-section {
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.jk-gift {
+  margin: 15px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 60px;
+  transition: transform 0.2s;
+}
+
+.jk-gift:hover {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+.jk-gift span {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffcf70;
+}
+
+.jk-gift-reveal {
+  margin-top: 15px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  animation: jk-reveal 0.4s ease;
+}
+
+.jk-gift-emoji {
+  font-size: 45px;
+}
+
+.jk-gift-reveal strong {
+  display: block;
+  margin: 10px 0;
+  color: #ffcf70;
+  font-size: 13px;
+}
+
+.jk-gift-reveal p {
+  color: #d1c3e0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.jk-gift-reveal > span {
+  display: inline-block;
+  margin-top: 10px;
+  color: #73ffc0;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.jk-final-message {
+  margin-top: 28px;
+  padding: 25px 15px;
+  text-align: center;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 67, 144, 0.12),
+    rgba(103, 91, 255, 0.12)
+  );
+}
+
+.jk-final-message > div {
+  font-size: 20px;
+}
+
+.jk-final-message h2 {
+  font-size: 23px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, #ff72ad, #ffd36f, #70d9ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.jk-final-message p {
+  color: #d1c3e0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.jk-final-message strong {
+  display: block;
+  margin-top: 18px;
+  color: #ff9bc8;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.jk-footer {
+  text-align: center;
+  padding-top: 20px;
+  color: #82738f;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 480px) {
+  .jk-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .jk-stats {
+    gap: 6px;
+  }
+
+  .jk-stat {
+    padding: 12px 3px;
+  }
+
+  .jk-stat strong {
+    font-size: 19px;
+  }
+
+  .jk-achievements {
+    padding: 15px;
+  }
+}
