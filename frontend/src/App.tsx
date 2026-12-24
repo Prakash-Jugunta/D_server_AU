@@ -17,6 +17,9 @@ import {
   X,
 } from "lucide-react";
 
+import { Routes, Route } from "react-router-dom";
+import AccessDenied from "./pages/AccessDenied";
+
 import {
   Area,
   AreaChart,
@@ -95,7 +98,7 @@ const memories = [
   },
 ];
 
-function App() {
+function HomePage() {
   const [giftOpen, setGiftOpen] = useState(false);
 
   return (
@@ -552,6 +555,15 @@ function App() {
       <div className="ambient-corner ambient-left" />
       <div className="ambient-corner ambient-right" />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/access-denied" element={<AccessDenied />} />
+    </Routes>
   );
 }
 

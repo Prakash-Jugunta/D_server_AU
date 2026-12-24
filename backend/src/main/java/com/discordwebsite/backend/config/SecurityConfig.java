@@ -20,11 +20,14 @@ import java.util.List;
 public class SecurityConfig {
 
     private final DiscordOAuth2UserService discordOAuth2UserService;
+    private final DiscordLoginFailureHandler discordLoginFailureHandler;
 
     public SecurityConfig(
-            DiscordOAuth2UserService discordOAuth2UserService
+            DiscordOAuth2UserService discordOAuth2UserService,
+            DiscordLoginFailureHandler discordLoginFailureHandler
     ) {
         this.discordOAuth2UserService = discordOAuth2UserService;
+        this.discordLoginFailureHandler = discordLoginFailureHandler;
     }
 
     @Bean
@@ -49,6 +52,7 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userService(discordOAuth2UserService)
                         )
+                        .failureHandler(discordLoginFailureHandler)
                 )
 
                 .build();
