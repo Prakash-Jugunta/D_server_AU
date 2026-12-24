@@ -4,7 +4,11 @@ import type { PointerEvent } from "react";
 import { Bell, X } from "lucide-react";
 import "./DashBoard.css";
 
-import { getCurrentUser, type DiscordUser } from "../services/authApi";
+import {
+  getCurrentUser,
+  API_BASE_URL,
+  type DiscordUser,
+} from "../services/authApi";
 
 import SilkypinGreetingCard from "../components/SilkypinGreetingCard";
 import TreeGreetingCard from "../components/TreeGreetingCard";
@@ -64,7 +68,7 @@ function DashBoard() {
           err.message === "UNAUTHENTICATED"
         ) {
           window.location.href =
-            "http://localhost:8080/oauth2/authorization/discord";
+            `${API_BASE_URL}/oauth2/authorization/discord`;
           return;
         }
 

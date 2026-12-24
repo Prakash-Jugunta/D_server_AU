@@ -9,8 +9,9 @@ export interface ServerOverview {
   fetchedAt: string;
 }
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8081";
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
+).replace(/\/$/, "");
 
 export async function getServerOverview(
   signal?: AbortSignal
@@ -27,7 +28,6 @@ export async function getServerOverview(
   return response.json() as Promise<ServerOverview>;
 }
 
-
 export interface DailyActivityPoint {
   date: string;
   messages: number;
@@ -35,28 +35,19 @@ export interface DailyActivityPoint {
 
 export interface ServerAnalytics {
   totalMessages: number;
-
   averageMessagesPerCalendarDay: number;
   averageMessagesPerActiveDay: number;
-
   activeDays: number;
-
   mostActiveDay: string | null;
   mostActiveDayMessages: number;
-
   mostActiveChannel: string | null;
   mostActiveChannelMessages: number;
-
   longestActiveStreakDays: number;
-
   scannedChannels: number;
   skippedChannels: number;
-
   historyComplete: boolean;
   coverageNote: string;
-
   dailyActivity: DailyActivityPoint[];
-
   lastUpdated: string;
 }
 
