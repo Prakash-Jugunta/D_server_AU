@@ -42,6 +42,7 @@ import {
 
 import "./App.css";
 import Dashboard from "./pages/DashBoard";
+import { API_BASE_URL } from "./services/authApi";
 
 // --------------------------------------------------
 // FORMAT HELPERS
@@ -499,7 +500,7 @@ function HomePage() {
                 className="discord-login-button"
                 onClick={() => {
                   window.location.href =
-                    "http://localhost:8080/oauth2/authorization/discord";
+                    `${API_BASE_URL}/oauth2/authorization/discord`;
                 }}
               >
                 <MessagesSquare size={17} />
