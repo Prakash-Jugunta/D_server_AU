@@ -1,17 +1,19 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
+import SnakeGame from "./components/games/SnakeGame";
+
 import {
   Activity,
   ArrowUpRight,
   CalendarDays,
-  ChevronRight,
   Gamepad2,
   Gift,
   Heart,
   MessagesSquare,
   ShieldCheck,
   Snowflake,
-  Sparkles,
   Star,
+  Sparkles,
   Trophy,
   Users,
   X,
@@ -31,80 +33,366 @@ import {
   YAxis,
 } from "recharts";
 
+import {
+  getServerOverview,
+  getServerAnalytics,
+  type ServerOverview,
+  type ServerAnalytics,
+} from "./services/serverApi";
+
 import "./App.css";
 import Dashboard from "./pages/DashBoard";
 
-const activityData = [
-  { day: "Mon", messages: 42 },
-  { day: "Tue", messages: 75 },
-  { day: "Wed", messages: 58 },
-  { day: "Thu", messages: 112 },
-  { day: "Fri", messages: 93 },
-  { day: "Sat", messages: 158 },
-  { day: "Sun", messages: 124 },
-];
+// --------------------------------------------------
+// FORMAT HELPERS
+// --------------------------------------------------
 
-const stats = [
-  {
-    label: "Server age",
-    value: "2y 184d",
-    helper: "A lot of memories already",
-    icon: CalendarDays,
-    color: "violet",
-  },
-  {
-    label: "Total messages",
-    value: "48,291",
-    helper: "And counting...",
-    icon: MessagesSquare,
-    color: "blue",
-  },
-  {
-    label: "Our crew",
-    value: "12",
-    helper: "The people behind the chaos",
-    icon: Users,
-    color: "green",
-  },
-  {
-    label: "Daily average",
-    value: "137",
-    helper: "Messages per day",
-    icon: Activity,
-    color: "orange",
-  },
-];
+function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
-const leaderboard = [
-  { name: "Player One", title: "The Chatterbox", messages: "4,250", initials: "P1" },
-  { name: "Player Two", title: "Clutch Master", messages: "3,180", initials: "P2" },
-  { name: "Player Three", title: "The Night Owl", messages: "2,750", initials: "P3" },
-  { name: "Player Four", title: "The Chaos Maker", messages: "1,920", initials: "P4" },
-];
+function formatAnalyticsDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(
+    "en-IN",
+    {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }
+  );
+}
+
+function formatDateTime(date: string): string {
+  return new Date(date).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+// --------------------------------------------------
+// DAILY CHART DATA
+// Includes dates with zero messages.
+// --------------------------------------------------
+
+function buildDailyChartData(
+  analytics: ServerAnalytics,
+  serverCreatedAt?: string
+): { date: string; messages: number }[] {
+  const counts = new Map<string, number>(
+    analytics.dailyActivity.map((item) => [
+      item.date,
+      item.messages,
+    ])
+  );
+
+  const firstDate =
+    serverCreatedAt?.slice(0, 10) ||
+    analytics.dailyActivity[0]?.date;
+
+  const lastDate = analytics.lastUpdated.slice(0, 10);
+
+  if (!firstDate || !lastDate) {
+    return [];
+  }
+
+  const current = new Date(`${firstDate}T00:00:00Z`);
+  const end = new Date(`${lastDate}T00:00:00Z`);
+
+  if (
+    Number.isNaN(current.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    current > end
+  ) {
+    return [];
+  }
+
+  const result: { date: string; messages: number }[] = [];
+
+  while (current <= end) {
+    const date = current.toISOString().slice(0, 10);
+
+    result.push({
+      date,
+      messages: counts.get(date) ?? 0,
+    });
+
+    current.setUTCDate(current.getUTCDate() + 1);
+  }
+
+  return result;
+}
+
+// --------------------------------------------------
+// DEMO DATA
+// --------------------------------------------------
 
 const memories = [
   {
     icon: "🎮",
     title: "One more game?",
-    description: "The game sessions that were supposed to last 15 minutes.",
+    description:
+      "The game sessions that were supposed to last 15 minutes.",
   },
   {
     icon: "😂",
     title: "Uncontrollable chaos",
-    description: "The moments when absolutely nothing went according to plan.",
+    description:
+      "The moments when absolutely nothing went according to plan.",
   },
   {
     icon: "🌙",
     title: "Late night talks",
-    description: "Random conversations that somehow became unforgettable.",
+    description:
+      "Random conversations that somehow became unforgettable.",
   },
 ];
+
+// --------------------------------------------------
+// MAIN APPLICATION
+// --------------------------------------------------
 
 function HomePage() {
   const [giftOpen, setGiftOpen] = useState(false);
 
+  // Discord server information
+  const [serverOverview, setServerOverview] =
+    useState<ServerOverview | null>(null);
+
+  const [serverLoading, setServerLoading] = useState(true);
+
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  // Historical analytics
+  const [serverAnalytics, setServerAnalytics] =
+    useState<ServerAnalytics | null>(null);
+
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+
+  const [analyticsError, setAnalyticsError] =
+    useState<string | null>(null);
+
+  // --------------------------------------------------
+  // FETCH SERVER INFORMATION
+  // --------------------------------------------------
+
+  useEffect(() => {
+    let active = true;
+    let timeoutId: number | undefined;
+    let controller: AbortController | undefined;
+
+    async function loadServerInfo() {
+      controller = new AbortController();
+
+      let successful = false;
+
+      try {
+        const data = await getServerOverview(controller.signal);
+
+        if (active) {
+          setServerOverview(data);
+          setServerError(null);
+          successful = true;
+        }
+      } catch (error) {
+        if (
+          active &&
+          !(error instanceof DOMException &&
+            error.name === "AbortError")
+        ) {
+          console.error("Server API error:", error);
+
+          setServerError(
+            error instanceof Error
+              ? error.message
+              : "Unable to retrieve server information"
+          );
+        }
+      } finally {
+        if (active) {
+          setServerLoading(false);
+
+          // Retry failed requests after 30 seconds.
+          // Refresh successful requests every 30 minutes.
+          timeoutId = window.setTimeout(
+            loadServerInfo,
+            successful ? 30 * 60 * 1000 : 30 * 1000
+          );
+        }
+      }
+    }
+
+    void loadServerInfo();
+
+    return () => {
+      active = false;
+      controller?.abort();
+
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, []);
+
+  // --------------------------------------------------
+  // FETCH HISTORICAL ANALYTICS
+  // --------------------------------------------------
+
+  useEffect(() => {
+    let active = true;
+    let timeoutId: number | undefined;
+    let controller: AbortController | undefined;
+
+    async function loadAnalytics() {
+      controller = new AbortController();
+
+      let successful = false;
+
+      try {
+        const data = await getServerAnalytics(controller.signal);
+
+        if (active) {
+          setServerAnalytics(data);
+          setAnalyticsError(null);
+          successful = true;
+        }
+      } catch (error) {
+        if (
+          active &&
+          !(error instanceof DOMException &&
+            error.name === "AbortError")
+        ) {
+          console.error("Analytics API error:", error);
+
+          setAnalyticsError(
+            error instanceof Error
+              ? error.message
+              : "Unable to retrieve historical analytics"
+          );
+        }
+      } finally {
+        if (active) {
+          setAnalyticsLoading(false);
+
+          timeoutId = window.setTimeout(
+            loadAnalytics,
+            successful ? 30 * 60 * 1000 : 30 * 1000
+          );
+        }
+      }
+    }
+
+    void loadAnalytics();
+
+    return () => {
+      active = false;
+      controller?.abort();
+
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, []);
+
+  // --------------------------------------------------
+  // STATISTICS CARDS
+  // --------------------------------------------------
+
+  const stats = [
+    {
+      label: "Server age",
+
+      value: serverOverview
+        ? `${serverOverview.ageInDays.toLocaleString("en-IN")} days`
+        : serverLoading
+          ? "Loading..."
+          : "Unavailable",
+
+      helper: serverOverview
+        ? `Created ${formatDate(serverOverview.createdAt)}`
+        : "Discord server information",
+
+      icon: CalendarDays,
+      color: "violet",
+    },
+
+    {
+      label: "Total messages",
+
+      value: serverAnalytics
+        ? serverAnalytics.totalMessages.toLocaleString("en-IN")
+        : analyticsLoading
+          ? "Loading..."
+          : "Unavailable",
+
+      helper: serverAnalytics
+        ? `${serverAnalytics.scannedChannels} channels scanned`
+        : "Historical message count",
+
+      icon: MessagesSquare,
+      color: "blue",
+    },
+
+    {
+      label: "Our crew",
+
+      value:
+        serverOverview?.approximateMemberCount?.toLocaleString("en-IN")
+        ?? "—",
+
+      helper: serverOverview
+        ? `${serverOverview.approximateOnlineCount ?? "—"} active (approx.)`
+        : "Discord membership",
+
+      icon: Users,
+      color: "green",
+    },
+
+    {
+      label: "Daily average",
+
+      value: serverAnalytics
+        ? serverAnalytics.averageMessagesPerCalendarDay.toFixed(1)
+        : analyticsLoading
+          ? "Loading..."
+          : "Unavailable",
+
+      helper: serverAnalytics
+        ? `${serverAnalytics.averageMessagesPerActiveDay.toFixed(1)} on active days`
+        : "Messages per calendar day",
+
+      icon: Activity,
+      color: "orange",
+    },
+  ];
+
+  // --------------------------------------------------
+  // REAL ACTIVITY CHART
+  // --------------------------------------------------
+
+  const dailyChartData = serverAnalytics
+    ? buildDailyChartData(
+        serverAnalytics,
+        serverOverview?.createdAt
+      )
+    : [];
+
+  // --------------------------------------------------
+  // RENDER
+  // --------------------------------------------------
+
   return (
     <div className="app-shell" id="top">
+
+      {/* SNOWFALL */}
+
       <div className="snow-layer" aria-hidden="true">
         {Array.from({ length: 24 }, (_, index) => (
           <span
@@ -120,11 +408,15 @@ function HomePage() {
         ))}
       </div>
 
+      {/* NAVBAR */}
+
       <header className="navbar">
+
         <a className="brand" href="#top">
           <span className="brand-icon">
             <Gamepad2 size={23} />
           </span>
+
           <span>
             THE LOBBY
             <small>OUR LITTLE CORNER OF THE INTERNET</small>
@@ -134,6 +426,7 @@ function HomePage() {
         <nav className="nav-links">
           <a href="#overview">Overview</a>
           <a href="#activity">Activity</a>
+          <a href="#games">Games</a>
           <a href="#crew">The crew</a>
           <a href="#memories">Memories</a>
         </nav>
@@ -142,12 +435,17 @@ function HomePage() {
           <Snowflake size={16} />
           Christmas 2026
         </a>
+
       </header>
 
       <main className="main-content">
+
         {/* HERO */}
+
         <section className="hero">
+
           <div className="hero-copy">
+
             <div className="eyebrow">
               <Sparkles size={15} />
               DECEMBER 25 · CHRISTMAS EDITION
@@ -165,48 +463,60 @@ function HomePage() {
             </p>
 
             <div className="welcome-card">
+
               <div className="welcome-avatar">
                 <Gamepad2 size={24} />
               </div>
 
               <div>
-                <span className="welcome-label">YOUR PERSONAL LOBBY</span>
+                <span className="welcome-label">
+                  YOUR PERSONAL LOBBY
+                </span>
+
                 <h2>
                   Merry Christmas, <span>Player!</span> 🎄
                 </h2>
-                <p>Your story with the squad continues here.</p>
+
+                <p>
+                  Your story with the squad continues here.
+                </p>
               </div>
+
             </div>
 
-<div className="hero-actions">
-  <a className="primary-button" href="#overview">
-    Explore our lobby
-    <ArrowUpRight size={17} />
-  </a>
+            <div className="hero-actions">
+              <a className="primary-button" href="#overview">
+                Explore our lobby
+                <ArrowUpRight size={17} />
+              </a>
 
-  <a className="secondary-button" href="#memories">
-    Our memories
-    <Heart size={16} />
-  </a>
+              <a className="secondary-button" href="#memories">
+                Our memories
+                <Heart size={16} />
+              </a>
 
-  <button
-    className="discord-login-button"
-    onClick={() => {
-      window.location.href =
-        "http://localhost:8080/oauth2/authorization/discord";
-    }}
-  >
-    <MessagesSquare size={17} />
-    Login with Discord
-  </button>
-</div>
+              <button
+                className="discord-login-button"
+                onClick={() => {
+                  window.location.href =
+                    "http://localhost:8080/oauth2/authorization/discord";
+                }}
+              >
+                <MessagesSquare size={17} />
+                Login with Discord
+              </button>
+            </div>
 
           </div>
 
+          {/* CHRISTMAS ILLUSTRATION */}
+
           <div className="hero-art">
+
             <div className="glow-orb" />
 
             <div className="season-card">
+
               <div className="season-top">
                 <span className="live-dot" />
                 THE LOBBY IS YOURS
@@ -214,26 +524,39 @@ function HomePage() {
               </div>
 
               <div className="christmas-scene">
+
                 <span className="scene-star star-one">✦</span>
                 <span className="scene-star star-two">✧</span>
                 <span className="scene-star star-three">✦</span>
 
                 <div className="moon">☾</div>
+
                 <div className="tree">🎄</div>
+
                 <div className="gifts">🎁 🎁</div>
+
                 <div className="scene-ground" />
+
               </div>
 
               <div className="season-bottom">
+
                 <div>
-                  <span className="small-label">A SPECIAL DAY</span>
+                  <span className="small-label">
+                    A SPECIAL DAY
+                  </span>
+
                   <h3>Christmas together</h3>
+
                   <p>December 25, 2026</p>
                 </div>
+
                 <div className="season-icon">
                   <Snowflake size={25} />
                 </div>
+
               </div>
+
             </div>
 
             <div className="floating-note note-top">
@@ -245,178 +568,460 @@ function HomePage() {
               <Heart size={15} />
               Stay a little longer
             </div>
+
           </div>
+
         </section>
 
-        {/* OVERVIEW */}
+        {/* SERVER OVERVIEW */}
+
         <section className="section" id="overview">
+
           <div className="section-heading">
+
             <div>
-              <span className="section-kicker">THE NUMBERS BEHIND THE CHAOS</span>
+              <span className="section-kicker">
+                THE NUMBERS BEHIND THE CHAOS
+              </span>
+
               <h2>Our little universe</h2>
-              <p>A glimpse of what our community looks like.</p>
+
+              <p>
+                A glimpse of what our community looks like.
+              </p>
             </div>
 
             <span className="sample-badge">
               <span />
-              SAMPLE DATA
+
+              {serverAnalytics
+                ? serverAnalytics.historyComplete
+                  ? "DISCORD ANALYTICS"
+                  : "PARTIAL HISTORY"
+                : analyticsLoading
+                  ? "COLLECTING..."
+                  : "UNAVAILABLE"}
             </span>
+
           </div>
 
+          {serverError && !serverOverview && (
+            <div className="server-error">
+              Unable to retrieve server information: {serverError}
+            </div>
+          )}
+
           <div className="stats-grid">
+
             {stats.map((stat) => {
+
               const Icon = stat.icon;
 
               return (
                 <article className="stat-card" key={stat.label}>
+
                   <div className={`stat-icon ${stat.color}`}>
                     <Icon size={21} />
                   </div>
 
-                  <span className="stat-label">{stat.label}</span>
-                  <strong className="stat-value">{stat.value}</strong>
-                  <span className="stat-helper">{stat.helper}</span>
+                  <span className="stat-label">
+                    {stat.label}
+                  </span>
+
+                  <strong className="stat-value">
+                    {stat.value}
+                  </strong>
+
+                  <span className="stat-helper">
+                    {stat.helper}
+                  </span>
+
                 </article>
               );
+
             })}
+
           </div>
+
         </section>
 
         {/* ACTIVITY */}
+
         <section className="section" id="activity">
+
           <div className="section-heading">
+
             <div>
-              <span className="section-kicker">THE DAILY CHAOS</span>
+              <span className="section-kicker">
+                THE DAILY CHAOS
+              </span>
+
               <h2>Server activity</h2>
-              <p>When does our little corner get busy?</p>
+
+              <p>
+                When does our little corner get busy?
+              </p>
             </div>
+
           </div>
 
           <div className="analytics-grid">
+
+            {/* DAILY ACTIVITY CHART */}
+
             <article className="panel activity-panel">
+
               <div className="panel-heading">
+
                 <div>
-                  <h3>Messages throughout the week</h3>
-                  <p>Illustrative daily message counts</p>
+                  <h3>Daily server activity</h3>
+
+                  <p>
+                    Historical message activity since our community began
+                  </p>
                 </div>
+
                 <span className="panel-icon">
                   <Activity size={19} />
                 </span>
+
               </div>
 
               <div className="chart-area">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={activityData}
-                    margin={{ top: 15, right: 8, left: -20, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient
-                        id="activityGradient"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop offset="0%" stopColor="#9A8CFF" stopOpacity={0.4} />
-                        <stop offset="100%" stopColor="#9A8CFF" stopOpacity={0.01} />
-                      </linearGradient>
-                    </defs>
 
-                    <CartesianGrid
-                      stroke="#29334B"
-                      strokeDasharray="4 5"
-                      vertical={false}
-                    />
+                {analyticsError && !serverAnalytics ? (
 
-                    <XAxis
-                      dataKey="day"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "#8996AD", fontSize: 12 }}
-                      dy={10}
-                    />
+                  <div className="server-error">
+                    Unable to load activity: {analyticsError}
+                  </div>
 
-                    <YAxis
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "#8996AD", fontSize: 11 }}
-                    />
+                ) : dailyChartData.length > 0 ? (
 
-                    <Tooltip
-                      contentStyle={{
-                        background: "#171F32",
-                        border: "1px solid #34405A",
-                        borderRadius: "12px",
-                        color: "#F5F5FF",
+                  <ResponsiveContainer width="100%" height="100%">
+
+                    <AreaChart
+                      data={dailyChartData}
+                      margin={{
+                        top: 15,
+                        right: 8,
+                        left: -20,
+                        bottom: 0,
                       }}
-                      labelStyle={{ color: "#A9B7D0" }}
-                    />
+                    >
 
-                    <Area
-                      type="monotone"
-                      dataKey="messages"
-                      stroke="#A99AFF"
-                      strokeWidth={3}
-                      fill="url(#activityGradient)"
-                      activeDot={{ r: 6, fill: "#C9BFFF" }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                      <defs>
+
+                        <linearGradient
+                          id="activityGradient"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+
+                          <stop
+                            offset="0%"
+                            stopColor="#9A8CFF"
+                            stopOpacity={0.4}
+                          />
+
+                          <stop
+                            offset="100%"
+                            stopColor="#9A8CFF"
+                            stopOpacity={0.01}
+                          />
+
+                        </linearGradient>
+
+                      </defs>
+
+                      <CartesianGrid
+                        stroke="#29334B"
+                        strokeDasharray="4 5"
+                        vertical={false}
+                      />
+
+                      <XAxis
+                        dataKey="date"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                          fill: "#8996AD",
+                          fontSize: 12,
+                        }}
+                        tickFormatter={(date: string) =>
+                          new Date(`${date}T00:00:00Z`)
+                            .toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              timeZone: "UTC",
+                            })
+                        }
+                        interval="preserveStartEnd"
+                        minTickGap={35}
+                      />
+
+                      <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                          fill: "#8996AD",
+                          fontSize: 11,
+                        }}
+                      />
+
+                      <Tooltip
+                        contentStyle={{
+                          background: "#171F32",
+                          border: "1px solid #34405A",
+                          borderRadius: "12px",
+                          color: "#F5F5FF",
+                        }}
+                        labelStyle={{
+                          color: "#A9B7D0",
+                        }}
+                        labelFormatter={(date) =>
+                          formatAnalyticsDate(String(date))
+                        }
+                        formatter={(value) => [
+                          Number(value).toLocaleString("en-IN"),
+                          "Messages",
+                        ]}
+                      />
+
+                      <Area
+                        type="monotone"
+                        dataKey="messages"
+                        stroke="#A99AFF"
+                        strokeWidth={3}
+                        fill="url(#activityGradient)"
+                        activeDot={{
+                          r: 6,
+                          fill: "#C9BFFF",
+                        }}
+                      />
+
+                    </AreaChart>
+
+                  </ResponsiveContainer>
+
+                ) : (
+
+                  <div className="chart-footnote">
+                    {analyticsLoading
+                      ? "Loading historical activity..."
+                      : "No historical activity data available."}
+                  </div>
+
+                )}
+
               </div>
 
               <p className="chart-footnote">
                 <ShieldCheck size={14} />
-                Demo visualization. Real activity data will be connected later.
+
+                {serverAnalytics
+                  ? `${serverAnalytics.scannedChannels} channels scanned, ${serverAnalytics.skippedChannels} skipped.`
+                  : "Historical analytics integration."}
               </p>
+
             </article>
 
+            {/* SERVER RECORDS */}
+
             <article className="panel leaderboard-panel">
+
               <div className="panel-heading">
+
                 <div>
-                  <h3>All-time chatterboard</h3>
-                  <p>Who keeps the conversations going?</p>
+                  <h3>Server records</h3>
+
+                  <p>
+                    The highlights from our history
+                  </p>
                 </div>
-                <Trophy size={21} className="trophy-icon" />
+
+                <Trophy
+                  size={21}
+                  className="trophy-icon"
+                />
+
               </div>
 
               <div className="leaderboard-list">
-                {leaderboard.map((member, index) => (
-                  <div className="leaderboard-item" key={member.name}>
+
+                {[
+                  {
+                    icon: "🔥",
+
+                    label: "Most active day",
+
+                    detail: serverAnalytics?.mostActiveDay
+                      ? formatAnalyticsDate(
+                          serverAnalytics.mostActiveDay
+                        )
+                      : "Awaiting data",
+
+                    value: serverAnalytics
+                      ? serverAnalytics.mostActiveDayMessages
+                          .toLocaleString("en-IN")
+                      : "—",
+                  },
+
+                  {
+                    icon: "💬",
+
+                    label: "Busiest channel",
+
+                    detail: "Highest message volume",
+
+                    value: serverAnalytics?.mostActiveChannel
+                      ? `#${serverAnalytics.mostActiveChannel}`
+                      : "—",
+                  },
+
+                  {
+                    icon: "⚡",
+
+                    label: "Longest active streak",
+
+                    detail: "Consecutive active days",
+
+                    value: serverAnalytics
+                      ? `${serverAnalytics.longestActiveStreakDays} days`
+                      : "—",
+                  },
+
+                  {
+                    icon: "📅",
+
+                    label: "Total active days",
+
+                    detail: "Days with at least one message",
+
+                    value: serverAnalytics
+                      ? serverAnalytics.activeDays
+                          .toLocaleString("en-IN")
+                      : "—",
+                  },
+
+                ].map((record, index) => (
+
+                  <div
+                    className="leaderboard-item"
+                    key={record.label}
+                  >
+
                     <span className={`rank rank-${index + 1}`}>
                       {index + 1}
                     </span>
 
-                    <div className="member-avatar">{member.initials}</div>
+                    <div className="member-avatar">
+                      {record.icon}
+                    </div>
 
                     <div className="member-info">
-                      <strong>{member.name}</strong>
-                      <span>{member.title}</span>
+
+                      <strong>
+                        {record.label}
+                      </strong>
+
+                      <span>
+                        {record.detail}
+                      </span>
+
                     </div>
 
                     <strong className="message-count">
-                      {member.messages}
+                      {record.value}
                     </strong>
+
                   </div>
+
                 ))}
+
               </div>
 
-              <span className="demo-note">Fictional example rankings</span>
+              <span className="demo-note">
+
+                {serverAnalytics
+                  ? serverAnalytics.historyComplete
+                    ? "Accessible channel history processed"
+                    : `${serverAnalytics.skippedChannels} channel(s) skipped · Partial history`
+                  : analyticsLoading
+                    ? "Loading server records..."
+                    : "Analytics unavailable"}
+
+              </span>
+
             </article>
+
           </div>
+
+          {/* COLLECTION COVERAGE */}
+
+          {serverAnalytics && (
+            <p className="chart-footnote">
+              <ShieldCheck size={14} />
+              {serverAnalytics.coverageNote}
+              {" · "}Last updated:{" "}
+              {formatDateTime(serverAnalytics.lastUpdated)}
+              {" · "}Refreshes every 30 minutes
+            </p>
+          )}
+
+        </section>
+
+        {/* GAMES */}
+
+        <section className="section games-section" id="games">
+
+          <div className="section-heading">
+
+            <div>
+              <span className="section-kicker">
+                THE LOBBY ARCADE
+              </span>
+
+              <h2>Let's play something.</h2>
+
+              <p>
+                Take a break from the chaos and challenge yourself.
+              </p>
+            </div>
+
+          </div>
+
+          <article className="panel games-panel">
+
+            <SnakeGame />
+
+          </article>
+
         </section>
 
         {/* CREW */}
+
         <section className="section crew-section" id="crew">
+
           <div className="section-heading">
+
             <div>
-              <span className="section-kicker">THE PEOPLE WHO MAKE IT SPECIAL</span>
+              <span className="section-kicker">
+                THE PEOPLE WHO MAKE IT SPECIAL
+              </span>
+
               <h2>Better together</h2>
-              <p>Every great lobby needs a great crew.</p>
+
+              <p>
+                Every great lobby needs a great crew.
+              </p>
             </div>
+
           </div>
 
           <div className="crew-card">
+
             <div className="crew-illustration">
               <div className="crew-avatar">🎮</div>
               <div className="crew-avatar">👾</div>
@@ -426,52 +1031,94 @@ function HomePage() {
             </div>
 
             <div className="crew-copy">
-              <h3>Different personalities. One amazing squad.</h3>
+
+              <h3>
+                Different personalities. One amazing squad.
+              </h3>
+
               <p>
-                The friends, the random game invites, the unexpected
-                wins and the questionable decisions. That's our crew.
+                The friends, the random game invites,
+                the unexpected wins and the questionable
+                decisions. That's our crew.
               </p>
+
             </div>
 
             <a className="text-link" href="#memories">
-              See our memories <ChevronRight size={16} />
+              See our memories
             </a>
+
           </div>
+
         </section>
 
         {/* MEMORIES */}
+
         <section className="section" id="memories">
+
           <div className="section-heading">
+
             <div>
-              <span className="section-kicker">THE GOOD TIMES</span>
+              <span className="section-kicker">
+                THE GOOD TIMES
+              </span>
+
               <h2>Moments worth remembering</h2>
-              <p>Some things deserve a place beyond the game.</p>
+
+              <p>
+                Some things deserve a place beyond the game.
+              </p>
             </div>
+
           </div>
 
           <div className="memory-grid">
+
             {memories.map((memory) => (
-              <article className="memory-card" key={memory.title}>
-                <span className="memory-emoji">{memory.icon}</span>
+
+              <article
+                className="memory-card"
+                key={memory.title}
+              >
+
+                <span className="memory-emoji">
+                  {memory.icon}
+                </span>
+
                 <h3>{memory.title}</h3>
+
                 <p>{memory.description}</p>
+
               </article>
+
             ))}
+
           </div>
+
         </section>
 
         {/* CHRISTMAS GIFT */}
-        <section className="christmas-gift-section" id="christmas">
+
+        <section
+          className="christmas-gift-section"
+          id="christmas"
+        >
+
           <div className="gift-glow" />
-          <span className="section-kicker">A LITTLE SOMETHING FOR EVERYONE</span>
+
+          <span className="section-kicker">
+            A LITTLE SOMETHING FOR EVERYONE
+          </span>
+
           <h2>
             Not every gift comes
             <br />
             wrapped in paper.
           </h2>
+
           <p>
-            This one is made of pixels, memories, laughter and
-            a whole lot of friendship.
+            This one is made of pixels, memories, laughter
+            and a whole lot of friendship.
           </p>
 
           <button
@@ -484,34 +1131,46 @@ function HomePage() {
           </button>
 
           <span className="gift-caption">
-            A Christmas surprise from one gamer to the rest of the squad.
+            A Christmas surprise from one gamer to the rest
+            of the squad.
           </span>
+
         </section>
+
       </main>
 
       {/* FOOTER */}
+
       <footer className="footer">
+
         <a className="brand footer-brand" href="#top">
+
           <span className="brand-icon">
             <Gamepad2 size={21} />
           </span>
+
           <span>
             THE LOBBY
             <small>OUR LITTLE CORNER OF THE INTERNET</small>
           </span>
+
         </a>
 
         <p>
-          Built with <Heart size={13} fill="currentColor" /> for the squad.
+          Built with <Heart size={13} fill="currentColor" />
+          for the squad.
         </p>
 
         <a href="#top" className="back-to-top">
           Back to top ↑
         </a>
+
       </footer>
 
-      {/* GIFT MODAL */}
+      {/* CHRISTMAS GIFT MODAL */}
+
       {giftOpen && (
+
         <div
           className="modal-backdrop"
           onClick={(event) => {
@@ -520,12 +1179,14 @@ function HomePage() {
             }
           }}
         >
+
           <div
             className="gift-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="gift-title"
           >
+
             <button
               className="modal-close"
               onClick={() => setGiftOpen(false)}
@@ -534,15 +1195,22 @@ function HomePage() {
               <X size={20} />
             </button>
 
-            <div className="modal-gift-icon">🎄</div>
-            <span className="section-kicker">A MESSAGE FOR THE SQUAD</span>
+            <div className="modal-gift-icon">
+              🎄
+            </div>
 
-            <h2 id="gift-title">Merry Christmas, everyone!</h2>
+            <span className="section-kicker">
+              A MESSAGE FOR THE SQUAD
+            </span>
+
+            <h2 id="gift-title">
+              Merry Christmas, everyone!
+            </h2>
 
             <p>
-              We might be miles apart, playing different games and
-              living different lives, but somehow we ended up in
-              the same little corner of the internet.
+              We might be miles apart, playing different games
+              and living different lives, but somehow we ended
+              up in the same little corner of the internet.
             </p>
 
             <p>
@@ -562,12 +1230,16 @@ function HomePage() {
               Back to the lobby
               <ArrowUpRight size={17} />
             </button>
+
           </div>
+
         </div>
+
       )}
 
       <div className="ambient-corner ambient-left" />
       <div className="ambient-corner ambient-right" />
+
     </div>
   );
 }
