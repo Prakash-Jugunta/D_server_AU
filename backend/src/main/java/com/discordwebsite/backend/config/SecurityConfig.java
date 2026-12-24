@@ -1,4 +1,7 @@
+
 package com.discordwebsite.backend.config;
+
+import com.discordwebsite.backend.service.DiscordOAuth2UserService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +19,14 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
+    private final DiscordOAuth2UserService discordOAuth2UserService;
+
+    public SecurityConfig(
+            DiscordOAuth2UserService discordOAuth2UserService
+    ) {
+        this.discordOAuth2UserService = discordOAuth2UserService;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http
@@ -23,6 +34,7 @@ public class SecurityConfig {
 
         return http
                 .cors(Customizer.withDefaults())
+
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers(
@@ -32,6 +44,13 @@ public class SecurityConfig {
 
                         .anyRequest().authenticated()
                 )
+
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .userService(discordOAuth2UserService)
+                        )
+                )
+
                 .build();
     }
 
