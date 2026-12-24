@@ -1,8 +1,13 @@
+
 package com.discordwebsite.backend.config;
+
+import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import org.springframework.http.HttpMethod;
+
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,22 +28,33 @@ public class SecurityConfig {
 
         return http
                 .cors(Customizer.withDefaults())
+
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/server/overview"
+                        // Allow internal error dispatches.
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
                         ).permitAll()
 
+                        // Public GET API endpoints.
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/server/**",
+                                "/api/analytics/**"
+                        ).permitAll()
+
+                        // Protect everything else.
                         .anyRequest().authenticated()
                 )
+
                 .build();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration = new CorsConfiguration();
+        CorsConfiguration configuration =
+                new CorsConfiguration();
 
         configuration.setAllowedOrigins(
                 List.of("http://localhost:5173")
