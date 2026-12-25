@@ -6,8 +6,6 @@ import {
   Activity,
   ArrowUpRight,
   CalendarDays,
-  Gamepad2,
-  Gift,
   Heart,
   MessagesSquare,
   ShieldCheck,
