@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { Bell, X } from "lucide-react";
+import { Bell, LogOut, X } from "lucide-react";
 import "./DashBoard.css";
 
 import {
@@ -36,6 +36,8 @@ function DashBoard() {
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<"home" | "events" | "community" | "game">("home");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Greeting popup
   const [greetingOpen, setGreetingOpen] = useState(false);
@@ -81,6 +83,31 @@ function DashBoard() {
 
     loadProfile();
   }, []);
+
+  // Sign out of the Spring Security session
+  const handleLogout = async () => {
+    const confirmed = window.confirm("Are you sure you want to log out?");
+    if (!confirmed || loggingOut) return;
+
+    setLoggingOut(true);
+
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error(`Logout failed: ${response.status}`);
+      }
+
+      window.location.href = "/";
+    } catch (err) {
+      console.error(err);
+      window.alert("Unable to log out right now. Please try again.");
+      setLoggingOut(false);
+    }
+  };
 
   // Open greeting popup
   const openGreeting = () => {
@@ -193,17 +220,55 @@ function DashBoard() {
         {/* Main dashboard */}
         <section className="dashboard-main">
 
-          {/* Navigation */}
-          <nav className="dashboard-nav">
-            <a href="/">Home</a>
-            <a href="/past-events">Past Events</a>
-            <a href="/community">Community</a>
-            <a href="/game">Game</a>
+          {/* Navigation: switches only the main content panel */}
+          <nav className="dashboard-nav" aria-label="Dashboard sections">
+            <button
+              type="button"
+              className={activeSection === "home" ? "active" : ""}
+              aria-current={activeSection === "home" ? "page" : undefined}
+              onClick={() => setActiveSection("home")}
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              className={activeSection === "events" ? "active" : ""}
+              aria-current={activeSection === "events" ? "page" : undefined}
+              onClick={() => setActiveSection("events")}
+            >
+              Past Events
+            </button>
+            <button
+              type="button"
+              className={activeSection === "community" ? "active" : ""}
+              aria-current={activeSection === "community" ? "page" : undefined}
+              onClick={() => setActiveSection("community")}
+            >
+              Community
+            </button>
+            <button
+              type="button"
+              className={activeSection === "game" ? "active" : ""}
+              aria-current={activeSection === "game" ? "page" : undefined}
+              onClick={() => setActiveSection("game")}
+            >
+              Game
+            </button>
+
+            <button
+              type="button"
+              className="dashboard-logout-button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              aria-label="Log out"
+              title={loggingOut ? "Logging out..." : "Logout"}
+            >
+              <LogOut size={18} aria-hidden="true" />
+            </button>
           </nav>
 
-          {/* Main greeting */}
-          <main className="dashboard-greeting">
-
+          {/* One content panel. The profile sidebar and dashboard shell stay fixed. */}
+          <main className="dashboard-greeting" aria-live="polite">
             <div className="christmas-ornaments" aria-hidden="true">
               <span>✦</span>
               <span>❄</span>
@@ -213,33 +278,52 @@ function DashBoard() {
               <span>✧</span>
             </div>
 
-            <div className="greeting-content">
-
-              <span className="dashboard-eyebrow">
-                ✦ YOUR COMMUNITY SPACE ✦
-              </span>
-
-              <h1>
-                {loading
-                  ? "Greetings!"
-                  : user
-                    ? `Welcome, ${user.globalName || user.username}!`
-                    : "Greetings!"}
-              </h1>
-
-              <p>
-                Welcome to our little corner of the internet.
-              </p>
-
-              <span className="greeting-decoration">❄</span>
-
-              <div className="greeting-christmas-message">
-                <span>🎄</span>
-                <span>May your days be merry and bright</span>
-                <span>🎁</span>
+            {activeSection === "home" && (
+              <div className="greeting-content section-content" key="home">
+                <span className="dashboard-eyebrow">✦ YOUR COMMUNITY SPACE ✦</span>
+                <h1>
+                  {loading
+                    ? "Greetings!"
+                    : user
+                      ? `Welcome, ${user.globalName || user.username}!`
+                      : "Greetings!"}
+                </h1>
+                <p>Welcome to our little corner of the internet.</p>
+                <span className="greeting-decoration">❄</span>
+                <div className="greeting-christmas-message">
+                  <span>🎄</span>
+                  <span>May your days be merry and bright</span>
+                  <span>🎁</span>
+                </div>
               </div>
+            )}
 
-            </div>
+            {activeSection === "events" && (
+              <div className="greeting-content section-content" key="events">
+                <span className="dashboard-eyebrow">✦ THE GOOD TIMES ✦</span>
+                <h1>Past Events</h1>
+                <p>A little collection of the moments, laughs and memories we've made together.</p>
+                <div className="section-status"><span>✧</span> Event memories are coming soon.</div>
+              </div>
+            )}
+
+            {activeSection === "community" && (
+              <div className="greeting-content section-content" key="community">
+                <span className="dashboard-eyebrow">✦ OUR LITTLE CORNER ✦</span>
+                <h1>The Community</h1>
+                <p>A space for the people who make this server feel like home.</p>
+                <div className="section-status"><span>✧</span> More about the squad, coming soon.</div>
+              </div>
+            )}
+
+            {activeSection === "game" && (
+              <div className="greeting-content section-content" key="game">
+                <span className="dashboard-eyebrow">✦ TAKE A BREAK ✦</span>
+                <h1>Game Corner</h1>
+                <p>A place for friendly challenges, little competitions and some fun.</p>
+                <div className="section-status"><span>✧</span> Games are coming soon.</div>
+              </div>
+            )}
           </main>
         </section>
 

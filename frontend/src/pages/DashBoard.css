@@ -1443,3 +1443,114 @@
   cursor: default;
   transition: transform 1s cubic-bezier(.2,.8,.2,1);
 }
+
+
+/* =====================================
+   SINGLE-PANEL DASHBOARD NAVIGATION
+===================================== */
+
+.dashboard-nav button {
+  appearance: none;
+  color: #aab3ce;
+  text-decoration: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 11px 19px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.dashboard-nav button:hover {
+  color: #d7d0ff;
+  background: rgba(119, 98, 190, 0.15);
+  border-color: rgba(172, 156, 255, 0.25);
+}
+
+.dashboard-nav button.active {
+  color: #eeeaff;
+  background: rgba(119, 98, 190, 0.22);
+  border-color: rgba(172, 156, 255, 0.38);
+  box-shadow: inset 0 0 18px rgba(172, 156, 255, 0.06);
+}
+
+.section-content {
+  animation: section-content-enter 0.35s ease both;
+}
+
+@keyframes section-content-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding: 12px 18px;
+  color: #c4b8ef;
+  font-size: 12px;
+  border: 1px solid rgba(166, 156, 233, 0.2);
+  border-radius: 999px;
+  background: rgba(25, 30, 57, 0.45);
+}
+
+.section-status span {
+  color: #bcb1ff;
+  font-size: 17px;
+}
+
+@media (max-width: 480px) {
+  .dashboard-nav button {
+    padding: 9px 12px;
+  }
+}
+
+
+/* Icon-only logout action in the dashboard navigation */
+.dashboard-nav .dashboard-logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  padding: 0;
+  margin-left: 8px;
+  color: #c7c1e8;
+  border: 1px solid rgba(190, 170, 220, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-nav .dashboard-logout-button:hover:not(:disabled) {
+  color: #ff9baf;
+  background: rgba(239, 92, 125, 0.12);
+  border-color: rgba(255, 135, 160, 0.38);
+  transform: translateY(-1px);
+}
+
+.dashboard-nav .dashboard-logout-button:focus-visible {
+  outline: 2px solid #bcb1ff;
+  outline-offset: 3px;
+}
+
+.dashboard-nav .dashboard-logout-button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+@media (max-width: 480px) {
+  .dashboard-nav .dashboard-logout-button {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    margin-left: 0;
+  }
+}

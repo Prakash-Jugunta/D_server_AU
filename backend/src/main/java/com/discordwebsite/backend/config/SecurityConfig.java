@@ -47,6 +47,10 @@ public class SecurityConfig {
         return http
                 .cors(Customizer.withDefaults())
 
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/api/auth/logout")
+                )
+
                 .authorizeHttpRequests(auth -> auth
 
                         .dispatcherTypeMatchers(
@@ -77,6 +81,16 @@ public class SecurityConfig {
                         .defaultSuccessUrl(
                                 frontendUrl + "/dashboard",
                                 true
+                        )
+                )
+
+                .logout(logout -> logout
+                        .logoutUrl("/api/auth/logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessHandler((request, response, authentication) ->
+                                response.setStatus(HttpStatus.NO_CONTENT.value())
                         )
                 )
 
