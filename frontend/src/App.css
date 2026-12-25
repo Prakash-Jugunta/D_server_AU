@@ -1194,3 +1194,128 @@
   box-shadow: 0 8px 25px rgba(88, 101, 242, 0.35);
   filter: brightness(1.12);
 }
+
+
+/* SERVER IDENTITY */
+.server-brand-icon {
+  overflow: hidden;
+  padding: 0;
+  background: #171d31;
+}
+
+.server-brand-icon img,
+.server-welcome-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brand small {
+  letter-spacing: 0.9px;
+}
+
+/* Make the Discord sign-in the clearest action in the hero. */
+.hero-actions .discord-login-button {
+  min-height: 48px;
+  padding: 14px 22px;
+  font-size: 13px;
+  box-shadow: 0 8px 28px rgba(88, 101, 242, 0.22);
+}
+
+.hero-actions .discord-login-button:focus-visible {
+  outline: 2px solid #c2b4ff;
+  outline-offset: 4px;
+}
+
+.server-welcome-avatar {
+  overflow: hidden;
+  border: 1px solid rgba(174, 158, 255, 0.3);
+  background: #171d31;
+}
+
+@media (max-width: 650px) {
+  .hero-actions {
+    align-items: stretch;
+  }
+
+  .hero-actions .discord-login-button {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+
+
+/* Additional Discord login entry points */
+.navbar-login-button {
+  white-space: nowrap;
+  padding: 11px 16px;
+  font-size: 12px;
+  border-radius: 11px;
+}
+
+.final-login-section {
+  position: relative;
+  z-index: 1;
+  padding-top: 0;
+  padding-bottom: 55px;
+}
+
+.final-login-card {
+  padding: 42px 28px;
+  text-align: center;
+  border: 1px solid rgba(170, 158, 255, 0.27);
+  border-radius: 23px;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(105, 94, 191, 0.24), transparent 65%),
+    linear-gradient(120deg, #1b2944, #252347);
+}
+
+.final-login-card h2 {
+  margin: 14px 0 10px;
+  color: #f1efff;
+  font-size: clamp(25px, 3.5vw, 36px);
+  letter-spacing: -0.8px;
+}
+
+.final-login-card p {
+  max-width: 520px;
+  margin: 0 auto;
+  color: #b0bad0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.final-login-button {
+  margin-top: 22px;
+}
+
+.footer-credit {
+  flex-wrap: wrap;
+}
+
+.footer-credit span {
+  color: #c2b4ff;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+@media (max-width: 650px) {
+  .navbar-login-button {
+    padding: 9px 10px;
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .final-login-section {
+    padding-bottom: 35px;
+  }
+
+  .final-login-card {
+    padding: 34px 18px;
+  }
+
+  .final-login-button {
+    width: 100%;
+  }
+}

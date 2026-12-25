@@ -414,13 +414,16 @@ function HomePage() {
       <header className="navbar">
 
         <a className="brand" href="#top">
-          <span className="brand-icon">
-            <Gamepad2 size={23} />
+          <span className="brand-icon server-brand-icon">
+            <img
+              src="https://cdn.discordapp.com/icons/1493643162210668644/f3683c3547d0047e82c3aec62b2abd1b.webp?size=1280"
+              alt="Anything but Among us server icon"
+            />
           </span>
 
           <span>
             THE LOBBY
-            <small>OUR LITTLE CORNER OF THE INTERNET</small>
+            <small>ANYTHING BUT AMONG US</small>
           </span>
         </a>
 
@@ -432,10 +435,16 @@ function HomePage() {
           <a href="#memories">Memories</a>
         </nav>
 
-        <a className="nav-cta" href="#christmas">
-          <Snowflake size={16} />
-          Christmas 2026
-        </a>
+        <button
+          className="discord-login-button navbar-login-button"
+          onClick={() => {
+            window.location.href =
+              `${API_BASE_URL}/oauth2/authorization/discord`;
+          }}
+        >
+          <MessagesSquare size={16} />
+          Login with Discord
+        </button>
 
       </header>
 
@@ -449,7 +458,7 @@ function HomePage() {
 
             <div className="eyebrow">
               <Sparkles size={15} />
-              DECEMBER 25 · CHRISTMAS EDITION
+              ANYTHING BUT AMONG US · DECEMBER 25 · CHRISTMAS EDITION
             </div>
 
             <h1>
@@ -465,8 +474,11 @@ function HomePage() {
 
             <div className="welcome-card">
 
-              <div className="welcome-avatar">
-                <Gamepad2 size={24} />
+              <div className="welcome-avatar server-welcome-avatar">
+                <img
+                  src="https://cdn.discordapp.com/icons/1493643162210668644/f3683c3547d0047e82c3aec62b2abd1b.webp?size=1280"
+                  alt="Anything but Among us server icon"
+                />
               </div>
 
               <div>
@@ -486,16 +498,6 @@ function HomePage() {
             </div>
 
             <div className="hero-actions">
-              <a className="primary-button" href="#overview">
-                Explore our lobby
-                <ArrowUpRight size={17} />
-              </a>
-
-              <a className="secondary-button" href="#memories">
-                Our memories
-                <Heart size={16} />
-              </a>
-
               <button
                 className="discord-login-button"
                 onClick={() => {
@@ -505,7 +507,18 @@ function HomePage() {
               >
                 <MessagesSquare size={17} />
                 Login with Discord
+                <ArrowUpRight size={17} />
               </button>
+
+              <a className="primary-button" href="#overview">
+                Explore our lobby
+                <ArrowUpRight size={17} />
+              </a>
+
+              <a className="secondary-button" href="#memories">
+                Our memories
+                <Heart size={16} />
+              </a>
             </div>
 
           </div>
@@ -1073,49 +1086,33 @@ function HomePage() {
 
         </section>
 
-        {/* CHRISTMAS GIFT */}
-
-        <section
-          className="christmas-gift-section"
-          id="christmas"
-        >
-
-          <div className="gift-glow" />
-
-          <span className="section-kicker">
-            A LITTLE SOMETHING FOR EVERYONE
-          </span>
-
-          <h2>
-            Not every gift comes
-            <br />
-            wrapped in paper.
-          </h2>
-
-          <p>
-            This one is made of pixels, memories, laughter
-            and a whole lot of friendship.
-          </p>
-
-          <button
-            className="gift-button"
-            onClick={() => setGiftOpen(true)}
-          >
-            <Gift size={20} />
-            Open your Christmas gift
-            <Sparkles size={17} />
-          </button>
-
-          <span className="gift-caption">
-            A Christmas surprise from one gamer to the rest
-            of the squad.
-          </span>
-          
-
-        </section>
-        
-
+       
       </main>
+
+      {/* FINAL DISCORD LOGIN CTA */}
+      <section className="main-content final-login-section">
+        <div className="final-login-card">
+          <span className="section-kicker">
+            YOUR SQUAD IS WAITING
+          </span>
+          <h2>Your place in the Lobby is waiting.</h2>
+          <p>
+            Sign in with Discord and step into the little corner of the
+            internet we built for our community.
+          </p>
+          <button
+            className="discord-login-button final-login-button"
+            onClick={() => {
+              window.location.href =
+                `${API_BASE_URL}/oauth2/authorization/discord`;
+            }}
+          >
+            <MessagesSquare size={17} />
+            Login with Discord
+            <ArrowUpRight size={17} />
+          </button>
+        </div>
+      </section>
 
       {/* FOOTER */}
 
@@ -1123,20 +1120,23 @@ function HomePage() {
 
         <a className="brand footer-brand" href="#top">
 
-          <span className="brand-icon">
-            <Gamepad2 size={21} />
+          <span className="brand-icon server-brand-icon">
+            <img
+              src="https://cdn.discordapp.com/icons/1493643162210668644/f3683c3547d0047e82c3aec62b2abd1b.webp?size=1280"
+              alt="Anything but Among us server icon"
+            />
           </span>
 
           <span>
             THE LOBBY
-            <small>OUR LITTLE CORNER OF THE INTERNET</small>
+            <small>ANYTHING BUT AMONG US</small>
           </span>
 
         </a>
 
-        <p>
+        <p className="footer-credit">
           Built with <Heart size={13} fill="currentColor" />
-          for the squad.
+          for the squad. <span>By Eren &amp; JK.</span>
         </p>
 
         <a href="#top" className="back-to-top">
