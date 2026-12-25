@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import SnakeGame from "./components/games/SnakeGame";
+
 
 import {
   Activity,
