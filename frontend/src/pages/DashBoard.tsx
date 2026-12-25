@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { Bell, LogOut, X } from "lucide-react";
+import { ArrowLeft, Bell, ChevronRight, LogOut, X } from "lucide-react";
 import "./DashBoard.css";
 
 import {
@@ -39,6 +39,7 @@ function DashBoard() {
   const [error, setError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"home" | "events" | "community" | "game">("home");
   const [loggingOut, setLoggingOut] = useState(false);
+  const [selectedCommunityNotification, setSelectedCommunityNotification] = useState<"notification-1" | "notification-2" | null>(null);
 
   // Greeting popup
   const [greetingOpen, setGreetingOpen] = useState(false);
@@ -309,11 +310,91 @@ function DashBoard() {
             )}
 
             {activeSection === "community" && (
-              <div className="greeting-content section-content" key="community">
-                <span className="dashboard-eyebrow">✦ OUR LITTLE CORNER ✦</span>
-                <h1>The Community</h1>
-                <p>A space for the people who make this server feel like home.</p>
-                <div className="section-status"><span>✧</span> More about the squad, coming soon.</div>
+              <div className="greeting-content section-content community-content" key="community">
+                <div className="community-breadcrumb" aria-label="Community navigation">
+                  <button
+                    type="button"
+                    className={!selectedCommunityNotification ? "is-current" : ""}
+                    onClick={() => setSelectedCommunityNotification(null)}
+                    aria-current={!selectedCommunityNotification ? "page" : undefined}
+                  >
+                    Community
+                  </button>
+
+                  {selectedCommunityNotification && (
+                    <>
+                      <ChevronRight size={15} aria-hidden="true" />
+                      <span aria-current="page">
+                        Notification 1
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {!selectedCommunityNotification ? (
+                  <>
+                    <span className="dashboard-eyebrow">✦ OUR LITTLE CORNER ✦</span>
+                    <h1>The Community</h1>
+                    <p>A space for the people who make this server feel like home.</p>
+
+                    <div className="community-notification-list">
+                      <button
+                        type="button"
+                        className="community-notification-item"
+                        onClick={() => setSelectedCommunityNotification("notification-1")}
+                      >
+                        <span className="community-notification-icon">
+                          <Bell size={19} aria-hidden="true" />
+                        </span>
+                        <span className="community-notification-copy">
+                          <strong>Notification 1</strong>
+                          <small>Your first community announcement.</small>
+                        </span>
+                        <ChevronRight className="community-notification-arrow" size={19} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <article className="community-notification-detail">
+                    <span className="dashboard-eyebrow">✦ COMMUNITY NOTICE ✦</span>
+                    <h1>
+                      A Little Something for Our Community ❤️
+                    </h1>
+                    <p>
+                      {`Hello, guys!
+
+First of all, thank you for being a part of this server.
+
+It's hard to believe that we first met through Among Us and have now spent more than eight months together, sharing our thoughts, playing games, having conversations, and creating countless memories.
+
+To make those moments even more special, we're introducing this website exclusively for our server!
+
+The website is still under construction. A lot of time, effort, and dedication have gone into building it, and there are many more exciting features yet to be rolled out that will make it truly unique.
+
+This platform is dedicated entirely to our server members. With the security measures we've implemented, people outside our server won't be able to access it.
+
+Interestingly, this entire idea started as a random thought on December 22. What began as a simple idea turned into hours of planning, coding, and effort to bring it to life.
+
+But remember, this is just Step One.
+
+This website isn't just mine, and it isn't just yours. It's ours. It's our responsibility to take this forward, contribute to it, and keep this little corner of the internet alive.
+
+Here's to more games, more conversations, more memories, and many more months together!
+
+Welcome to our little corner of the internet. ❤️
+
+And a special thanks to JK for his infinite enthusiasm (and, of course, infinite horniness) for this website — you helped make it happen!`}
+                    </p>
+                    <button
+                      type="button"
+                      className="community-back-button"
+                      onClick={() => setSelectedCommunityNotification(null)}
+                    >
+                      <ArrowLeft size={16} aria-hidden="true" />
+                      Back to Community
+                    </button>
+                  </article>
+                )}
               </div>
             )}
 

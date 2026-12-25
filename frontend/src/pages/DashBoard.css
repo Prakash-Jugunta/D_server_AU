@@ -1720,3 +1720,331 @@
     min-height: 180px;
   }
 }
+
+
+/* =====================================
+   COMMUNITY NOTIFICATION NAVIGATION
+===================================== */
+.community-content {
+  width: 100%;
+  max-width: 760px;
+  text-align: left;
+}
+
+.community-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 34px;
+  color: #aab3ce;
+  font-size: 12px;
+}
+
+.community-breadcrumb button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #aab3ce;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.community-breadcrumb button:hover,
+.community-breadcrumb button.is-current {
+  color: #c8baff;
+}
+
+.community-breadcrumb span {
+  color: #e6e3ff;
+  font-weight: 700;
+}
+
+.community-content > .dashboard-eyebrow {
+  margin-top: 0;
+}
+
+.community-content h1 {
+  margin-top: 18px;
+}
+
+.community-content > p {
+  margin-bottom: 28px;
+}
+
+.community-notification-list {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.community-notification-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 17px;
+  text-align: left;
+  color: #e9e7ff;
+  border: 1px solid rgba(166, 156, 233, 0.2);
+  border-radius: 15px;
+  background: rgba(25, 30, 57, 0.48);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.community-notification-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(185, 168, 255, 0.48);
+  background: rgba(80, 69, 132, 0.2);
+}
+
+.community-notification-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  color: #c8baff;
+  border: 1px solid rgba(190, 163, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(119, 98, 190, 0.16);
+}
+
+.community-notification-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.community-notification-copy strong {
+  color: #e9e7ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.community-notification-copy small {
+  color: #aab3ce;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.community-notification-arrow {
+  flex: 0 0 auto;
+  color: #a99aff;
+}
+
+.community-notification-detail {
+  width: 100%;
+  max-width: 680px;
+}
+
+.community-notification-detail h1 {
+  margin: 18px 0 14px;
+}
+
+.community-notification-detail p {
+  max-width: 620px;
+  color: #aab3ce;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.community-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 11px 16px;
+  color: #d8d1ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(166, 156, 233, 0.25);
+  border-radius: 10px;
+  background: rgba(25, 30, 57, 0.45);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.community-back-button:hover {
+  border-color: rgba(185, 168, 255, 0.5);
+  background: rgba(80, 69, 132, 0.2);
+}
+
+@media (max-width: 600px) {
+  .community-content {
+    max-width: 100%;
+  }
+
+  .community-breadcrumb {
+    margin-bottom: 24px;
+  }
+
+  .community-notification-item {
+    padding: 12px;
+  }
+}
+
+
+/* =====================================
+   COMMUNITY SPACING REFINEMENTS
+===================================== */
+
+/* Give the Community content a little more room and shift it slightly left. */
+.community-content {
+  width: min(100%, 820px);
+  max-width: 820px;
+  transform: translateX(-22px);
+}
+
+/* Keep the breadcrumb close to the top-left of the content. */
+.community-breadcrumb {
+  margin-top: -8px;
+  margin-bottom: 24px;
+  gap: 7px;
+}
+
+/* The Community title should feel prominent without dominating the panel. */
+.community-content > h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(36px, 4.2vw, 50px);
+  letter-spacing: -1.6px;
+  line-height: 1.12;
+}
+
+.community-content > p {
+  margin-top: 8px;
+  margin-bottom: 22px;
+}
+
+/* Keep the notification cards aligned with the heading and use the extra width. */
+.community-notification-list {
+  margin-top: 22px;
+  max-width: 100%;
+}
+
+.community-notification-detail {
+  max-width: 740px;
+}
+
+.community-notification-detail h1 {
+  margin: 14px 0 12px;
+  font-size: clamp(36px, 4.2vw, 50px);
+  letter-spacing: -1.6px;
+  line-height: 1.12;
+}
+
+@media (max-width: 800px) {
+  .community-content {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .community-content > h1,
+  .community-notification-detail h1 {
+    font-size: clamp(32px, 9vw, 40px);
+    letter-spacing: -1px;
+  }
+
+  .community-breadcrumb {
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+}
+
+
+/* =====================================
+   COMMUNITY NOTIFICATION DETAIL — POSITION FIX
+   Keep the Back to Community button in the panel's
+   bottom-right corner, independent of text width.
+===================================== */
+
+.dashboard-greeting:has(.community-notification-detail) {
+  position: relative;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-content {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  display: block;
+  transform: none;
+  box-sizing: border-box;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-notification-detail {
+  width: 100%;
+  max-width: 740px;
+  min-height: 100%;
+  display: block;
+  box-sizing: border-box;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-breadcrumb {
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-back-button {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .dashboard-greeting:has(.community-notification-detail) .community-back-button {
+    right: 18px;
+    bottom: 18px;
+  }
+}
+
+
+/* =====================================
+   COMMUNITY ANNOUNCEMENT — SCROLLABLE MESSAGE
+   Keep the dashboard panel height stable while
+   allowing long notification text to scroll.
+===================================== */
+
+.dashboard-greeting:has(.community-notification-detail) .community-notification-detail p {
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  padding-right: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169, 154, 255, 0.55) rgba(25, 30, 57, 0.25);
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-notification-detail p::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-notification-detail p::-webkit-scrollbar-track {
+  background: rgba(25, 30, 57, 0.25);
+  border-radius: 999px;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-notification-detail p::-webkit-scrollbar-thumb {
+  background: rgba(169, 154, 255, 0.55);
+  border-radius: 999px;
+}
+
+.dashboard-greeting:has(.community-notification-detail) .community-notification-detail p::-webkit-scrollbar-thumb:hover {
+  background: rgba(195, 182, 255, 0.8);
+}
+
+@media (max-width: 600px) {
+  .dashboard-greeting:has(.community-notification-detail) .community-notification-detail p {
+    max-height: 220px;
+  }
+}
