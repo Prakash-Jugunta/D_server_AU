@@ -26,7 +26,9 @@ class SnakeScene extends Phaser.Scene {
   private moveTimer?: Phaser.Time.TimerEvent;
   private graphics!: Phaser.GameObjects.Graphics;
   private message!: Phaser.GameObjects.Text;
+  private avatarHead?: Phaser.GameObjects.Image;
 
+  private readonly avatarUrl?: string;
   private readonly onScoreChange: (score: number) => void;
     private readonly onStatusChange: (status: GameStatus) => void;
     private readonly onReady: () => void;
@@ -35,16 +37,84 @@ class SnakeScene extends Phaser.Scene {
     onScoreChange: (score: number) => void,
     onStatusChange: (status: GameStatus) => void,
     onReady: () => void,
+    avatarUrl?: string,
     ) {
     super({ key: "SnakeScene" });
 
+    this.avatarUrl = avatarUrl;
     this.onScoreChange = onScoreChange;
     this.onStatusChange = onStatusChange;
     this.onReady = onReady;
     }
 
+  preload(): void {
+    if (this.avatarUrl) {
+      // Discord CDN supports requesting a larger source image. This keeps
+      // the small in-game avatar crisp instead of scaling up a tiny thumbnail.
+      let highResolutionAvatar = this.avatarUrl;
+
+      try {
+        const avatar = new URL(this.avatarUrl);
+        if (avatar.hostname.endsWith("discordapp.com") || avatar.hostname.endsWith("discord.com")) {
+          avatar.searchParams.set("size", "512");
+          highResolutionAvatar = avatar.toString();
+        }
+      } catch {
+        // Keep the original URL if it cannot be parsed.
+      }
+
+      this.load.image("snake-player-avatar", highResolutionAvatar);
+    }
+  }
+
   create(): void {
     this.graphics = this.add.graphics();
+
+    if (this.textures.exists("snake-player-avatar")) {
+      // Create a high-resolution rounded avatar texture. Drawing the image
+      // through a rounded canvas clip is more reliable here than a Phaser
+      // geometry mask, which was leaving the avatar's corners square.
+      const avatarTextureKey = "snake-player-avatar-rounded";
+      const avatarResolution = 128;
+      const roundedTexture = this.textures.createCanvas(
+        avatarTextureKey,
+        avatarResolution,
+        avatarResolution,
+      );
+
+      if (roundedTexture) {
+        const context = roundedTexture.getContext();
+        const sourceImage = this.textures
+          .get("snake-player-avatar")
+          .getSourceImage() as CanvasImageSource;
+        const radius = 28;
+
+        context.clearRect(0, 0, avatarResolution, avatarResolution);
+        context.beginPath();
+        context.moveTo(radius, 0);
+        context.lineTo(avatarResolution - radius, 0);
+        context.quadraticCurveTo(avatarResolution, 0, avatarResolution, radius);
+        context.lineTo(avatarResolution, avatarResolution - radius);
+        context.quadraticCurveTo(
+          avatarResolution,
+          avatarResolution,
+          avatarResolution - radius,
+          avatarResolution,
+        );
+        context.lineTo(radius, avatarResolution);
+        context.quadraticCurveTo(0, avatarResolution, 0, avatarResolution - radius);
+        context.lineTo(0, radius);
+        context.quadraticCurveTo(0, 0, radius, 0);
+        context.closePath();
+        context.clip();
+        context.drawImage(sourceImage, 0, 0, avatarResolution, avatarResolution);
+        roundedTexture.refresh();
+
+        this.avatarHead = this.add
+          .image(0, 0, avatarTextureKey)
+          .setDisplaySize(CELL_SIZE - 2, CELL_SIZE - 2);
+      }
+    }
 
     this.message = this.add
       .text(BOARD_WIDTH / 2, BOARD_HEIGHT / 2, "", {
@@ -74,6 +144,24 @@ class SnakeScene extends Phaser.Scene {
 
   private handleKeyboard = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
+
+    // Keep browser scrolling/navigation from reacting to game controls.
+    // Only suppress the default action for keys used by Snake.
+    const gameControlKeys = [
+      "arrowup",
+      "arrowdown",
+      "arrowleft",
+      "arrowright",
+      "w",
+      "a",
+      "s",
+      "d",
+      " ",
+    ];
+
+    if (gameControlKeys.includes(key)) {
+      event.preventDefault();
+    }
 
     switch (key) {
       case "arrowup":
@@ -306,10 +394,17 @@ class SnakeScene extends Phaser.Scene {
       );
     }
 
-    // Snake.
+    // Snake body. The head uses the logged-in member's Discord avatar when available.
     this.snake.forEach((segment, index) => {
-      this.graphics.fillStyle(index === 0 ? 0xa7f3d0 : 0x34d399, 1);
+      if (index === 0 && this.avatarHead) {
+        const centerX = segment.x * CELL_SIZE + CELL_SIZE / 2;
+        const centerY = segment.y * CELL_SIZE + CELL_SIZE / 2;
 
+        this.avatarHead.setPosition(centerX, centerY).setVisible(true);
+        return;
+      }
+
+      this.graphics.fillStyle(index === 0 ? 0xa7f3d0 : 0x34d399, 1);
       this.graphics.fillRoundedRect(
         segment.x * CELL_SIZE + 3,
         segment.y * CELL_SIZE + 3,
@@ -341,7 +436,7 @@ function readBestScore(): number {
   }
 }
 
-export default function SnakeGame() {
+export default function SnakeGame({ avatarUrl }: { avatarUrl?: string }) {
   const gameHostRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
 
@@ -381,7 +476,7 @@ export default function SnakeGame() {
       height: BOARD_HEIGHT,
       parent: host,
       backgroundColor: "#0b1424",
-      scene: new SnakeScene(handleScoreChange, setStatus, handleGameReady),
+      scene: new SnakeScene(handleScoreChange, setStatus, handleGameReady, avatarUrl),
       scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -400,7 +495,7 @@ export default function SnakeGame() {
       game.destroy(true);
       gameRef.current = null;
     };
-  }, [handleScoreChange, handleGameReady]);
+  }, [handleScoreChange, handleGameReady, avatarUrl]);
 
   const getScene = (): SnakeScene | null => {
     const game = gameRef.current;
@@ -433,14 +528,6 @@ export default function SnakeGame() {
   return (
     <div className="snake-game">
       <div className="snake-game__heading">
-        <div>
-          <p className="snake-game__eyebrow">THE LOBBY ARCADE</p>
-          <h3 className="snake-game__title">Snake</h3>
-          <p className="snake-game__description">
-            Eat the food, grow longer, and avoid hitting yourself!
-          </p>
-        </div>
-
         <div className="snake-game__scores">
           <div className="snake-game__score">
             <span>Score</span>

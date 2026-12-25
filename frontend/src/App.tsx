@@ -975,32 +975,7 @@ function HomePage() {
 
         {/* GAMES */}
 
-        <section className="section games-section" id="games">
-
-          <div className="section-heading">
-
-            <div>
-              <span className="section-kicker">
-                THE LOBBY ARCADE
-              </span>
-
-              <h2>Let's play something.</h2>
-
-              <p>
-                Take a break from the chaos and challenge yourself.
-              </p>
-            </div>
-
-          </div>
-
-          <article className="panel games-panel">
-
-            <SnakeGame />
-
-          </article>
-
-        </section>
-
+ 
         {/* CREW */}
 
         <section className="section crew-section" id="crew">

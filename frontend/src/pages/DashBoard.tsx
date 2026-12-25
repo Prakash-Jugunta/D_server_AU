@@ -16,6 +16,7 @@ import ViiGreetingCard from "../components/ViiGreetingCard";
 import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
+import SnakeGame from "../components/games/SnakeGame";
 
 const SILKYPIN_DISCORD_ID = "1474366921859399722";
 const TREE_DISCORD_ID = "1113772343207141406";
@@ -317,18 +318,18 @@ function DashBoard() {
             )}
 
             {activeSection === "game" && (
-              <div className="greeting-content section-content" key="game">
-                <span className="dashboard-eyebrow">✦ TAKE A BREAK ✦</span>
-                <h1>Game Corner</h1>
-                <p>A place for friendly challenges, little competitions and some fun.</p>
-                <div className="section-status"><span>✧</span> Games are coming soon.</div>
+              <div className="greeting-content section-content game-content" key="game">
+                <div className="dashboard-game-panel">
+                  <SnakeGame avatarUrl={user?.avatarUrl ?? undefined} />
+                </div>
               </div>
             )}
           </main>
         </section>
 
-        {/* Discord profile */}
-        <aside className="dashboard-profile">
+        {/* Right sidebar: profile stays on top; the game reminder sits below it. */}
+        <div className="dashboard-sidebar">
+          <aside className="dashboard-profile">
 
           <div className="profile-content">
 
@@ -387,7 +388,23 @@ function DashBoard() {
             </div>
 
           </div>
-        </aside>
+          </aside>
+
+          {activeSection === "game" && (
+            <section className="game-break-card" aria-label="A reminder to take a break">
+              <span className="game-break-icon" aria-hidden="true">✦</span>
+              <span className="game-break-eyebrow">A LITTLE REMINDER</span>
+              <h2>Take a little time for yourself.</h2>
+              <p>
+                Life gets busy. Step away from the usual routine, play a small
+                game, and enjoy a few moments just for you.
+              </p>
+              <div className="game-break-footer">
+                Relax <span>·</span> Play <span>·</span> Recharge
+              </div>
+            </section>
+          )}
+        </div>
 
       </div>
 

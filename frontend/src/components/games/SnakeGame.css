@@ -1,99 +1,123 @@
-.snake-game {
+ .snake-game {
   width: 100%;
-  max-width: 760px;
+  max-width: 860px;
   margin: 0 auto;
   display: grid;
-  gap: 1.2rem;
+  gap: 0.85rem;
   color: inherit;
 }
 
 .snake-game__heading {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.snake-game__heading > div:first-child {
+  min-width: 0;
 }
 
 .snake-game__eyebrow {
-  margin: 0 0 0.35rem;
-  font-size: 0.72rem;
+  margin: 0 0 0.25rem;
+  color: #a99aff;
+  font-size: 0.68rem;
   letter-spacing: 0.14em;
-  font-weight: 700;
-  opacity: 0.65;
+  font-weight: 800;
 }
 
 .snake-game__title {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.2;
 }
 
 .snake-game__description {
-  margin: 0.4rem 0 0;
-  font-size: 0.9rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
   opacity: 0.75;
 }
 
 .snake-game__scores {
   display: flex;
-  gap: 0.65rem;
+  flex: 0 0 auto;
+  gap: 0.55rem;
+  align-items: stretch;
 }
 
 .snake-game__score {
-  min-width: 85px;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid rgba(127, 127, 127, 0.3);
-  border-radius: 12px;
+  min-width: 76px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(166, 156, 233, 0.22);
+  border-radius: 11px;
+  background: rgba(20, 25, 49, 0.42);
   display: grid;
-  gap: 0.2rem;
+  align-content: center;
+  gap: 0.12rem;
   text-align: center;
 }
 
 .snake-game__score span {
-  font-size: 0.75rem;
-  opacity: 0.7;
+  font-size: 0.7rem;
+  color: #aab3ce;
 }
 
 .snake-game__score strong {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
 }
 
 .snake-game__canvas-wrap {
-  width: 100%;
+  width: min(100%, 720px);
   aspect-ratio: 4 / 3;
+  margin: 0 auto;
   overflow: hidden;
-  border-radius: 16px;
+  border: 1px solid rgba(166, 156, 233, 0.16);
+  border-radius: 14px;
   background: #0b1424;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
 }
 
 .snake-game__canvas-wrap canvas {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .snake-game__toolbar {
+  width: min(100%, 720px);
+  margin: 0 auto;
   display: grid;
-  gap: 0.7rem;
+  gap: 0.55rem;
 }
 
 .snake-game__actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
 }
 
 .snake-game__button {
-  padding: 0.7rem 1.2rem;
-  border: 1px solid currentColor;
+  padding: 0.58rem 1rem;
+  border: 1px solid rgba(172, 156, 255, 0.34);
   border-radius: 9px;
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 650;
   cursor: pointer;
-  background: transparent;
-  color: inherit;
+  background: rgba(119, 98, 190, 0.14);
+  color: #e8e5ff;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.snake-game__button:hover:not(:disabled) {
+  background: rgba(119, 98, 190, 0.28);
+  border-color: rgba(172, 156, 255, 0.6);
+  transform: translateY(-1px);
 }
 
 .snake-game__button:disabled {
@@ -102,19 +126,21 @@
 }
 
 .snake-game__button--secondary {
-  opacity: 0.75;
+  background: transparent;
+  opacity: 0.85;
 }
 
 .snake-game__status {
-  margin-left: 0.3rem;
-  font-size: 0.85rem;
-  opacity: 0.7;
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: #aab3ce;
 }
 
 .snake-game__instructions {
   margin: 0;
-  font-size: 0.8rem;
-  opacity: 0.65;
+  font-size: 0.74rem;
+  color: #aab3ce;
+  opacity: 0.75;
 }
 
 .snake-game__mobile-controls {
@@ -135,9 +161,9 @@
 }
 
 .snake-game__dpad button {
-  border: 1px solid rgba(127, 127, 127, 0.35);
+  border: 1px solid rgba(172, 156, 255, 0.3);
   border-radius: 9px;
-  background: transparent;
+  background: rgba(119, 98, 190, 0.12);
   color: inherit;
   font-size: 1.2rem;
   cursor: pointer;
@@ -165,13 +191,9 @@
 }
 
 @media (max-width: 600px) {
-  .snake-game__mobile-controls {
-    display: block;
-    text-align: center;
-  }
-
   .snake-game__heading {
     align-items: flex-start;
+    flex-wrap: wrap;
   }
 
   .snake-game__scores {
@@ -181,4 +203,19 @@
   .snake-game__score {
     flex: 1;
   }
+
+  .snake-game__mobile-controls {
+    display: block;
+    text-align: center;
+  }
+
+  .snake-game__status {
+    margin-left: 0;
+  }
+}
+
+
+/* Compact dashboard layout: keep the score cards above the board, right-aligned. */
+.snake-game__heading {
+  justify-content: flex-end;
 }
