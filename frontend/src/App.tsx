@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 
 import {
@@ -1223,11 +1224,14 @@ function HomePage() {
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/access-denied" element={<AccessDenied />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/access-denied" element={<AccessDenied />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
+      <Analytics />
+    </>
   );
 }
 
