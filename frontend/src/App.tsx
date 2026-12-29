@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 
 import { Routes, Route } from "react-router-dom";
-// @ts-expect-error AccessDenied is a JSX module without a declaration file.
 import AccessDenied from "./pages/AccessDenied";
 
 import {
@@ -40,7 +39,13 @@ import {
 } from "./services/serverApi";
 
 import "./App.css";
-import Dashboard from "./pages/DashBoard";
+import DashboardLayout from "./pages/DashboardLayout";
+import DashboardHome from "./pages/DashboardHome";
+import MoviesPage from "./pages/MoviesPage";
+import GameRecsPage from "./pages/GameRecsPage";
+import PlayPage from "./pages/PlayPage";
+import LeaderboardPage from "./pages/LeaderboardPage";
+import AdminPage from "./pages/AdminPage";
 import { API_BASE_URL } from "./services/authApi";
 
 // --------------------------------------------------
@@ -1228,7 +1233,15 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/access-denied" element={<AccessDenied />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<DashboardHome />} />
+          <Route path="movies" element={<MoviesPage />} />
+          <Route path="games" element={<GameRecsPage />} />
+          <Route path="play" element={<PlayPage />} />
+          <Route path="play/:code" element={<PlayPage />} />
+          <Route path="leaderboard" element={<LeaderboardPage />} />
+          <Route path="admin" element={<AdminPage />} />
+        </Route>
       </Routes>
       <Analytics />
     </>

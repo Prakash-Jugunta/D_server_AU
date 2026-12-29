@@ -1,4 +1,3 @@
-
 package com.discordwebsite.backend.config;
 
 import com.discordwebsite.backend.service.DiscordOAuth2UserService;
@@ -15,6 +14,9 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -31,6 +33,9 @@ public class SecurityConfig {
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
 
+    @Value("${app.dev-login:false}")
+    private boolean devLogin;
+
     public SecurityConfig(
             DiscordOAuth2UserService discordOAuth2UserService,
             DiscordLoginFailureHandler discordLoginFailureHandler
@@ -44,27 +49,30 @@ public class SecurityConfig {
             HttpSecurity http
     ) throws Exception {
 
+        CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfTokenRepository.setCookiePath("/");
+        CsrfTokenRequestAttributeHandler csrfRequestHandler = new CsrfTokenRequestAttributeHandler();
+        csrfRequestHandler.setCsrfRequestAttributeName(null);
+
         return http
                 .cors(Customizer.withDefaults())
 
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/auth/logout")
+                        .csrfTokenRepository(csrfTokenRepository)
+                        .csrfTokenRequestHandler(csrfRequestHandler)
+                        .ignoringRequestMatchers("/api/auth/logout", "/ws/**")
                 )
 
-                .authorizeHttpRequests(auth -> auth
-
-                        .dispatcherTypeMatchers(
-                                DispatcherType.ERROR
-                        ).permitAll()
-
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/server/**",
-                                "/api/analytics/**"
-                        ).permitAll()
-
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/server/**", "/api/analytics/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/health", "/api/csrf").permitAll();
+                    auth.requestMatchers("/ws/**").permitAll();
+                    if (devLogin) {
+                        auth.requestMatchers("/api/dev/**").permitAll();
+                    }
+                    auth.anyRequest().authenticated();
+                })
 
                 .exceptionHandling(exception -> exception
                         .defaultAuthenticationEntryPointFor(
@@ -93,6 +101,8 @@ public class SecurityConfig {
                                 response.setStatus(HttpStatus.NO_CONTENT.value())
                         )
                 )
+
+                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
 
                 .build();
     }

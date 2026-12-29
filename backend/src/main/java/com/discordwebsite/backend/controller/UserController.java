@@ -1,6 +1,10 @@
-
 package com.discordwebsite.backend.controller;
+import com.discordwebsite.backend.admin.AdminAccessService;
+import com.discordwebsite.backend.auth.CurrentUserService;
+import com.discordwebsite.backend.auth.DiscordIdentity;
+import com.discordwebsite.backend.config.DatabaseAvailability;
 import com.discordwebsite.backend.dto.UserDTO;
+import com.discordwebsite.backend.user.UserDirectoryService;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,9 +21,23 @@ import java.util.List;
 public class UserController {
 
     private final RestClient restClient;
+    private final CurrentUserService currentUserService;
+    private final AdminAccessService adminAccessService;
+    private final UserDirectoryService userDirectoryService;
+    private final DatabaseAvailability databaseAvailability;
 
-    public UserController(RestClient.Builder builder) {
+    public UserController(
+            RestClient.Builder builder,
+            CurrentUserService currentUserService,
+            AdminAccessService adminAccessService,
+            UserDirectoryService userDirectoryService,
+            DatabaseAvailability databaseAvailability
+    ) {
         this.restClient = builder.build();
+        this.currentUserService = currentUserService;
+        this.adminAccessService = adminAccessService;
+        this.userDirectoryService = userDirectoryService;
+        this.databaseAvailability = databaseAvailability;
     }
 
     // Get logged-in user's Discord profile
@@ -28,27 +46,17 @@ public class UserController {
             @AuthenticationPrincipal OAuth2User oauth2User
     ) {
 
-        Map<String, Object> attributes = oauth2User.getAttributes();
-
-        String id = (String) attributes.get("id");
-        String username = (String) attributes.get("username");
-        String globalName = (String) attributes.get("global_name");
-        String avatar = (String) attributes.get("avatar");
-        String email = (String) attributes.get("email");
-
-        String avatarUrl = null;
-
-        if (avatar != null) {
-            avatarUrl = "https://cdn.discordapp.com/avatars/"
-                    + id + "/" + avatar + ".png";
-        }
+        DiscordIdentity identity = currentUserService.from(oauth2User);
+        userDirectoryService.remember(identity);
 
         return new UserDTO(
-                id,
-                username,
-                globalName,
-                avatarUrl,
-                email
+                identity.id(),
+                identity.username(),
+                identity.globalName(),
+                identity.avatarUrl(),
+                identity.email(),
+                adminAccessService.isAdmin(identity.id()),
+                databaseAvailability.isEnabled()
         );
     }
 

@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ public class ServerAnalyticsService {
     private static final Logger log =
             LoggerFactory.getLogger(ServerAnalyticsService.class);
 
-    private final JDA jda;
+    private final ObjectProvider<JDA> jdaProvider;
     private final String guildId;
 
     private final AtomicBoolean refreshing = new AtomicBoolean(false);
@@ -47,10 +48,10 @@ public class ServerAnalyticsService {
     private volatile ServerAnalyticsResponse cachedAnalytics;
 
     public ServerAnalyticsService(
-            JDA jda,
+            ObjectProvider<JDA> jdaProvider,
             @Value("${discord.guild-id}") String guildId
     ) {
-        this.jda = jda;
+        this.jdaProvider = jdaProvider;
         this.guildId = guildId;
     }
 
@@ -68,6 +69,12 @@ public class ServerAnalyticsService {
 
         try {
             log.info("Starting Discord historical analytics collection...");
+
+            JDA jda = jdaProvider.getIfAvailable();
+            if (jda == null) {
+                log.info("Skipping analytics collection because Discord is not connected.");
+                return;
+            }
 
             Guild guild = jda.getGuildById(guildId);
 

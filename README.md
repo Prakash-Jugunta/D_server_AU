@@ -1,0 +1,115 @@
+# The Lobby
+
+Community dashboard for the **Anything but Among Us** Discord server.
+
+- Frontend: React + Vite on Vercel (`https://d-server-au.vercel.app`)
+- Backend: Spring Boot on Render (`https://the-lobby-backend-pv9d.onrender.com`)
+- Auth: existing Discord OAuth2 login. Only members of the configured guild can sign in.
+
+This upgrade adds a redesigned member dashboard, PostgreSQL persistence, live Connect Four, movie and game recommendations, and an owner-only admin portal.
+
+## Why PostgreSQL
+
+The backend is already Spring Boot. The original `pom.xml` even had JPA and PostgreSQL commented in. Render provides managed Postgres, the data is relational (users, likes, leaderboard rows, recommendations), and Flyway can version the schema. MongoDB would have meant a second persistence style next to Spring MVC without a real benefit for this app.
+
+## Local setup
+
+### Backend
+
+Java 21 is required.
+
+```bash
+cd backend
+# Use the committed dev profile for in-memory H2, seed data, and /api/dev/login
+SPRING_PROFILES_ACTIVE=dev bash ./mvnw spring-boot:run
+```
+
+Without the local profile, set the Discord and database variables listed below.
+
+The `dev` profile:
+
+- uses in-memory H2 in PostgreSQL mode
+- seeds sample users, movies, and game recommendations
+- enables `POST /api/dev/login` for local screenshots
+- **must never be enabled on Render**
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite proxies `/api`, `/oauth2`, `/login`, and `/ws` to `http://localhost:8080`.
+
+Open `http://localhost:5173`.
+
+## Environment variables
+
+### Render (backend)
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DISCORD_BOT_TOKEN` | yes | Existing bot token for guild info, analytics, and owner lookup |
+| `DISCORD_GUILD_ID` | yes | Existing guild ID. Login still requires membership in this server |
+| `DISCORD_CLIENT_ID` | yes | Existing Discord OAuth client ID |
+| `DISCORD_CLIENT_SECRET` | yes | Existing Discord OAuth client secret |
+| `DISCORD_REDIRECT_URI` | yes | Existing OAuth callback, typically `https://d-server-au.vercel.app/login/oauth2/code/discord` |
+| `DATABASE_URL` | yes for new features | Render Postgres URL (`postgres://...` or `jdbc:postgresql://...`). If this is missing, the site still boots; Discord login and server stats keep working, and community APIs return HTTP 503 with a clear message |
+| `ADMIN_DISCORD_IDS` | recommended fallback | Comma-separated Discord user IDs that can open the admin portal if the guild owner lookup fails |
+| `REALTIME_PUBLIC_URL` | yes for production multiplayer | Public backend origin used by the browser WebSocket, e.g. `wss://the-lobby-backend-pv9d.onrender.com` |
+| `REALTIME_TOKEN_SECRET` | optional | HMAC secret for short-lived game tokens. Defaults to the Discord client secret |
+| `APP_DEV_LOGIN` | no | Leave unset or `false` in production |
+
+Spring also accepts `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` if you prefer JDBC values over `DATABASE_URL`.
+
+### Vercel (frontend)
+
+The frontend keeps using relative `/api` calls. Vercel already rewrites those to Render.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| none required | | Existing Vercel project settings can stay as they are |
+
+Optional: if you later add a `VITE_` variable, rebuild the frontend after setting it. The current production WebSocket fallback is `wss://the-lobby-backend-pv9d.onrender.com/ws/connect-four` when the backend does not advertise `REALTIME_PUBLIC_URL`.
+
+## Deploy notes
+
+1. Create a Render PostgreSQL instance and copy its **Internal Database URL** into the backend service as `DATABASE_URL`.
+2. Set `REALTIME_PUBLIC_URL=wss://the-lobby-backend-pv9d.onrender.com` on Render.
+3. Optionally set `ADMIN_DISCORD_IDS` to the server owner's Discord user ID.
+4. Keep the existing Discord redirect URL. No new Discord OAuth scopes are required (`identify` and `guilds` are enough).
+5. Do **not** set `SPRING_PROFILES_ACTIVE=dev`, `SPRING_PROFILES_ACTIVE=local`, or `APP_DEV_LOGIN=true` on Render.
+6. Merge only after the database exists if you want movies, game recs, and the leaderboard to work immediately. Merging before that will not take the current site down.
+7. Render will run Flyway on startup and create the schema automatically.
+8. Vercel and Render both continue to auto-deploy from `main`. Existing build and start commands stay the same:
+   - Frontend: `npm run build` in `frontend`
+   - Backend: the existing Dockerfile (`java -Dserver.port=${PORT:-8080} -jar app.jar`)
+
+## Admin access
+
+Every `/api/admin/**` route checks the logged-in Discord ID on the server. Access is granted only when that ID matches:
+
+1. the guild `owner_id` from Discord (JDA or the Discord API), or
+2. an ID listed in `ADMIN_DISCORD_IDS`
+
+Hiding the Admin link in the UI is not the security boundary.
+
+## Tests
+
+```bash
+cd backend
+bash ./mvnw test
+```
+
+The smoke tests cover health, auth, movie posting and likes, game recommendation validation, admin authorization, and room management.
+
+## New routes
+
+- `/dashboard` member home, including the original greeting cards and Snake
+- `/dashboard/movies`
+- `/dashboard/games`
+- `/dashboard/play` and `/dashboard/play/:code`
+- `/dashboard/leaderboard`
+- `/dashboard/admin`
