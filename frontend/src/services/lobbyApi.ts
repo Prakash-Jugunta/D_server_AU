@@ -14,6 +14,10 @@ export interface MovieView {
   rating: number;
   review: string;
   posterUrl: string | null;
+  imageUrl?: string | null;
+  sourceUrl?: string | null;
+  year?: number | null;
+  mediaType?: string | null;
   createdAt: string;
   likes: number;
   likedByMe: boolean;
@@ -29,8 +33,21 @@ export interface GameRecommendationView {
   difficulty: string;
   playtime: string;
   rating: number;
+  imageUrl?: string | null;
+  sourceUrl?: string | null;
+  year?: number | null;
   createdAt: string;
   author: AuthorView;
+}
+
+export interface ImportPreview {
+  title: string;
+  imageUrl: string | null;
+  year: number | null;
+  genre: string | null;
+  description: string | null;
+  type: string;
+  sourceUrl: string;
 }
 
 export interface LeaderboardRow {
@@ -115,6 +132,10 @@ export async function createMovie(payload: {
   rating: number;
   review: string;
   posterUrl?: string;
+  imageUrl?: string;
+  sourceUrl?: string;
+  year?: number;
+  mediaType?: string;
 }): Promise<MovieView> {
   return parse(
     await apiFetch("/api/movies", {
@@ -149,11 +170,23 @@ export async function createGameRec(payload: {
   difficulty: string;
   playtime: string;
   rating: number;
+  imageUrl?: string;
+  sourceUrl?: string;
+  year?: number;
 }): Promise<GameRecommendationView> {
   return parse(
     await apiFetch("/api/game-recs", {
       method: "POST",
       body: JSON.stringify(payload),
+    })
+  );
+}
+
+export async function previewImport(url: string): Promise<ImportPreview> {
+  return parse(
+    await apiFetch("/api/import/preview", {
+      method: "POST",
+      body: JSON.stringify({ url }),
     })
   );
 }

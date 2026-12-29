@@ -45,6 +45,23 @@ class ApiSmokeTests {
     }
 
     @Test
+    void importPreviewRequiresAuthAndRejectsUnsafeLinks() throws Exception {
+        mockMvc.perform(post("/api/import/preview")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"url\":\"https://www.imdb.com/title/tt0133093/\"}"))
+                .andExpect(status().isUnauthorized());
+
+        MockHttpSession session = login("member");
+        mockMvc.perform(post("/api/import/preview")
+                        .session(session)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"url\":\"http://www.imdb.com/title/tt0133093/\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void memberCanPostAndLikeMoviesButCannotOpenAdmin() throws Exception {
         MockHttpSession session = login("member");
 

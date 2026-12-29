@@ -52,15 +52,18 @@ public class MovieService {
     public MovieView create(DiscordIdentity author, MovieCreateRequest request) {
         databaseAvailability.require();
         users.remember(author);
-        MovieRecommendation saved = movieRepo().save(new MovieRecommendation(
+        String imageUrl = sanitizePoster(firstNonBlank(request.imageUrl(), request.posterUrl()));
+        MovieRecommendation movie = new MovieRecommendation(
                 author.id(),
                 request.title().trim(),
                 request.genre().trim(),
                 request.rating(),
                 request.review().trim(),
-                sanitizePoster(request.posterUrl()),
+                imageUrl,
                 Instant.now()
-        ));
+        );
+        movie.setLinks(imageUrl, sanitizeSource(request.sourceUrl()), sanitizeYear(request.year()), sanitizeMediaType(request.mediaType()));
+        MovieRecommendation saved = movieRepo().save(movie);
         return toView(saved, 0, author.id());
     }
 
@@ -111,6 +114,10 @@ public class MovieService {
                 movie.getRating(),
                 movie.getReview(),
                 movie.getPosterUrl(),
+                movie.getImageUrl(),
+                movie.getSourceUrl(),
+                movie.getReleaseYear(),
+                movie.getMediaType(),
                 movie.getCreatedAt(),
                 likeCount,
                 liked,
@@ -159,5 +166,46 @@ public class MovieService {
 
     private static String blankToEmpty(String value) {
         return value == null || value.isBlank() ? "" : value.trim();
+    }
+
+    private static String firstNonBlank(String first, String second) {
+        if (first != null && !first.isBlank()) {
+            return first;
+        }
+        return second;
+    }
+
+    private static String sanitizeSource(String sourceUrl) {
+        if (sourceUrl == null || sourceUrl.isBlank()) {
+            return null;
+        }
+        String trimmed = sourceUrl.trim();
+        try {
+            URI uri = URI.create(trimmed);
+            if (uri.getScheme() == null || !uri.getScheme().equalsIgnoreCase("https") || uri.getHost() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Source URL must be an https link.");
+            }
+            return trimmed;
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Source URL is not valid.");
+        }
+    }
+
+    private static Integer sanitizeYear(Integer year) {
+        if (year == null) {
+            return null;
+        }
+        if (year < 1870 || year > 2100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Year is out of range.");
+        }
+        return year;
+    }
+
+    private static String sanitizeMediaType(String mediaType) {
+        if (mediaType == null || mediaType.isBlank()) {
+            return "MOVIE";
+        }
+        String normalized = mediaType.trim().toUpperCase();
+        return normalized.equals("SERIES") ? "SERIES" : "MOVIE";
     }
 }

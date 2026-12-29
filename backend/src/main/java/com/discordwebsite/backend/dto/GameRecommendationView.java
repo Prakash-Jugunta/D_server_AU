@@ -11,6 +11,9 @@ public record GameRecommendationView(
         String difficulty,
         String playtime,
         int rating,
+        String imageUrl,
+        String sourceUrl,
+        Integer year,
         Instant createdAt,
         AuthorView author
 ) {
