@@ -54,6 +54,7 @@ export interface HealthStatus {
   status: string;
   databaseConfigured: boolean;
   databaseReachable: boolean;
+  idLoginEnabled?: boolean;
   message: string;
 }
 

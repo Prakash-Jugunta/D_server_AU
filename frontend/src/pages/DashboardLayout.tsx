@@ -56,7 +56,10 @@ export default function DashboardLayout() {
               // Fall through to Discord login when the local backend is not in dev mode.
             }
           }
-          window.location.href = `${API_BASE_URL}/oauth2/authorization/discord`;
+          const status = await getHealth().catch(() => null);
+          window.location.href = status?.idLoginEnabled
+            ? "/#id-login"
+            : `${API_BASE_URL}/oauth2/authorization/discord`;
           return;
         }
         if (active) {
