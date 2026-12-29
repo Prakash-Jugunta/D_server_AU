@@ -33,7 +33,7 @@ const snowflakes = Array.from({ length: 55 }, (_, i) => ({
   size: `${3 + (i % 4)}px`,
 }));
 
-function DashBoard() {
+function DashBoard({ embedded = false }: { embedded?: boolean }) {
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -94,15 +94,8 @@ function DashBoard() {
     setLoggingOut(true);
 
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        throw new Error(`Logout failed: ${response.status}`);
-      }
-
+      const { logout } = await import("../services/authApi");
+      await logout();
       window.location.href = "/";
     } catch (err) {
       console.error(err);
@@ -176,9 +169,10 @@ function DashBoard() {
   };
 
   return (
-    <div className="member-dashboard">
+    <div className={`member-dashboard${embedded ? " is-embedded" : ""}`}>
 
       {/* Falling snow */}
+      {!embedded && (
       <div className="dashboard-snow" aria-hidden="true">
         {snowflakes.map((snow) => (
           <span
@@ -194,6 +188,7 @@ function DashBoard() {
           />
         ))}
       </div>
+      )}
 
       {/* Christmas lights */}
       <div className="christmas-lights" aria-hidden="true">
@@ -257,6 +252,7 @@ function DashBoard() {
               Game
             </button>
 
+            {!embedded && (
             <button
               type="button"
               className="dashboard-logout-button"
@@ -267,6 +263,7 @@ function DashBoard() {
             >
               <LogOut size={18} aria-hidden="true" />
             </button>
+            )}
           </nav>
 
           {/* One content panel. The profile sidebar and dashboard shell stay fixed. */}

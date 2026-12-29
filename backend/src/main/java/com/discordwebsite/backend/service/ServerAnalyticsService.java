@@ -13,6 +13,7 @@ import net.dv8tion.jda.api.entities.channel.middleman.GuildMessageChannel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -39,19 +40,22 @@ public class ServerAnalyticsService {
     private static final Logger log =
             LoggerFactory.getLogger(ServerAnalyticsService.class);
 
-    private final JDA jda;
+    private final ObjectProvider<JDA> jdaProvider;
     private final String guildId;
+    private final boolean botEnabled;
 
     private final AtomicBoolean refreshing = new AtomicBoolean(false);
 
     private volatile ServerAnalyticsResponse cachedAnalytics;
 
     public ServerAnalyticsService(
-            JDA jda,
-            @Value("${discord.guild-id}") String guildId
+            ObjectProvider<JDA> jdaProvider,
+            @Value("${discord.guild-id}") String guildId,
+            @Value("${discord.bot-enabled:false}") boolean botEnabled
     ) {
-        this.jda = jda;
+        this.jdaProvider = jdaProvider;
         this.guildId = guildId;
+        this.botEnabled = botEnabled;
     }
 
     // Initial scan after application startup.
@@ -62,12 +66,23 @@ public class ServerAnalyticsService {
     )
     public void refreshAnalytics() {
 
+        if (!botEnabled) {
+            log.info("Skipping analytics collection because the Discord bot is disabled.");
+            return;
+        }
+
         if (!refreshing.compareAndSet(false, true)) {
             return;
         }
 
         try {
             log.info("Starting Discord historical analytics collection...");
+
+            JDA jda = jdaProvider.getIfAvailable();
+            if (jda == null) {
+                log.info("Skipping analytics collection because Discord is not connected.");
+                return;
+            }
 
             Guild guild = jda.getGuildById(guildId);
 
@@ -346,12 +361,41 @@ public class ServerAnalyticsService {
 
                 dailyActivity,
 
-                OffsetDateTime.now(ZoneOffset.UTC)
+                OffsetDateTime.now(ZoneOffset.UTC),
+
+                true,
+
+                null
         );
     }
 
     public ServerAnalyticsResponse getAnalytics() {
-        return cachedAnalytics;
+        if (!botEnabled) {
+            return unavailable();
+        }
+        return cachedAnalytics == null ? unavailable() : cachedAnalytics;
+    }
+
+    private static ServerAnalyticsResponse unavailable() {
+        return new ServerAnalyticsResponse(
+                0,
+                0,
+                0,
+                0,
+                null,
+                0,
+                null,
+                0,
+                0,
+                0,
+                0,
+                false,
+                "Stats temporarily unavailable.",
+                List.of(),
+                OffsetDateTime.now(ZoneOffset.UTC),
+                false,
+                "Stats temporarily unavailable."
+        );
     }
 
     public boolean isRefreshing() {

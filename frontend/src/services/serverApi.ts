@@ -4,11 +4,13 @@ const API_BASE_URL = "";
 export interface ServerOverview {
   name: string;
   iconUrl: string | null;
-  createdAt: string;
+  createdAt: string | null;
   ageInDays: number;
   approximateMemberCount: number | null;
   approximateOnlineCount: number | null;
   fetchedAt: string;
+  available?: boolean;
+  message?: string | null;
 }
 
 export async function getServerOverview(
@@ -47,6 +49,8 @@ export interface ServerAnalytics {
   coverageNote: string;
   dailyActivity: DailyActivityPoint[];
   lastUpdated: string;
+  available?: boolean;
+  message?: string | null;
 }
 
 export async function getServerAnalytics(
