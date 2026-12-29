@@ -43,7 +43,7 @@ export default function PlayPage() {
         const wsUrl = session.wsUrl.startsWith("ws")
           ? session.wsUrl
           : window.location.hostname.endsWith("vercel.app")
-            ? "wss://the-lobby-backend-pv9d.onrender.com/ws/connect-four"
+            ? "wss://the-lobby-backend-sg.onrender.com/ws/connect-four"
             : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}${session.wsUrl}`;
 
         const socket = new WebSocket(
