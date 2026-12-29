@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://the-lobby-backend-pv9d.onrender.com/api/:path*"
+      "destination": "https://the-lobby-backend-sg.onrender.com/api/:path*"
     },
     {
       "source": "/oauth2/:path*",
-      "destination": "https://the-lobby-backend-pv9d.onrender.com/oauth2/:path*"
+      "destination": "https://the-lobby-backend-sg.onrender.com/oauth2/:path*"
     },
     {
       "source": "/login/:path*",
-      "destination": "https://the-lobby-backend-pv9d.onrender.com/login/:path*"
+      "destination": "https://the-lobby-backend-sg.onrender.com/login/:path*"
     },
     {
       "source": "/",
