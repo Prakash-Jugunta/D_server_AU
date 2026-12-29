@@ -16,6 +16,10 @@ public record ServerOverviewResponse(
 
         Integer approximateOnlineCount,
 
-        OffsetDateTime fetchedAt
+        OffsetDateTime fetchedAt,
+
+        boolean available,
+
+        String message
 
 ) {}

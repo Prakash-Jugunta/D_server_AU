@@ -42,6 +42,7 @@ public class ServerAnalyticsService {
 
     private final ObjectProvider<JDA> jdaProvider;
     private final String guildId;
+    private final boolean botEnabled;
 
     private final AtomicBoolean refreshing = new AtomicBoolean(false);
 
@@ -49,10 +50,12 @@ public class ServerAnalyticsService {
 
     public ServerAnalyticsService(
             ObjectProvider<JDA> jdaProvider,
-            @Value("${discord.guild-id}") String guildId
+            @Value("${discord.guild-id}") String guildId,
+            @Value("${discord.bot-enabled:false}") boolean botEnabled
     ) {
         this.jdaProvider = jdaProvider;
         this.guildId = guildId;
+        this.botEnabled = botEnabled;
     }
 
     // Initial scan after application startup.
@@ -62,6 +65,11 @@ public class ServerAnalyticsService {
             fixedDelay = 30 * 60 * 1000L
     )
     public void refreshAnalytics() {
+
+        if (!botEnabled) {
+            log.info("Skipping analytics collection because the Discord bot is disabled.");
+            return;
+        }
 
         if (!refreshing.compareAndSet(false, true)) {
             return;
@@ -353,12 +361,41 @@ public class ServerAnalyticsService {
 
                 dailyActivity,
 
-                OffsetDateTime.now(ZoneOffset.UTC)
+                OffsetDateTime.now(ZoneOffset.UTC),
+
+                true,
+
+                null
         );
     }
 
     public ServerAnalyticsResponse getAnalytics() {
-        return cachedAnalytics;
+        if (!botEnabled) {
+            return unavailable();
+        }
+        return cachedAnalytics == null ? unavailable() : cachedAnalytics;
+    }
+
+    private static ServerAnalyticsResponse unavailable() {
+        return new ServerAnalyticsResponse(
+                0,
+                0,
+                0,
+                0,
+                null,
+                0,
+                null,
+                0,
+                0,
+                0,
+                0,
+                false,
+                "Stats temporarily unavailable.",
+                List.of(),
+                OffsetDateTime.now(ZoneOffset.UTC),
+                false,
+                "Stats temporarily unavailable."
+        );
     }
 
     public boolean isRefreshing() {

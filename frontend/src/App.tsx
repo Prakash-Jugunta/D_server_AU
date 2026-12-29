@@ -203,8 +203,12 @@ function HomePage() {
 
         if (active) {
           setServerOverview(data);
-          setServerError(null);
-          successful = true;
+          setServerError(
+            data.available === false
+              ? data.message || "Stats temporarily unavailable."
+              : null
+          );
+          successful = data.available !== false;
         }
       } catch (error) {
         if (
@@ -265,8 +269,12 @@ function HomePage() {
 
         if (active) {
           setServerAnalytics(data);
-          setAnalyticsError(null);
-          successful = true;
+          setAnalyticsError(
+            data.available === false
+              ? data.message || "Stats temporarily unavailable."
+              : null
+          );
+          successful = data.available !== false;
         }
       } catch (error) {
         if (
@@ -314,13 +322,17 @@ function HomePage() {
     {
       label: "Server age",
 
-      value: serverOverview
+      value: serverOverview?.available === false
+        ? "—"
+        : serverOverview
         ? `${serverOverview.ageInDays.toLocaleString("en-IN")} days`
         : serverLoading
           ? "Loading..."
           : "Unavailable",
 
-      helper: serverOverview
+      helper: serverOverview?.available === false
+        ? "Stats temporarily unavailable."
+        : serverOverview?.createdAt
         ? `Created ${formatDate(serverOverview.createdAt)}`
         : "Discord server information",
 
@@ -331,13 +343,17 @@ function HomePage() {
     {
       label: "Total messages",
 
-      value: serverAnalytics
+      value: serverAnalytics?.available === false
+        ? "—"
+        : serverAnalytics
         ? serverAnalytics.totalMessages.toLocaleString("en-IN")
         : analyticsLoading
           ? "Loading..."
           : "Unavailable",
 
-      helper: serverAnalytics
+      helper: serverAnalytics?.available === false
+        ? "Stats temporarily unavailable."
+        : serverAnalytics
         ? `${serverAnalytics.scannedChannels} channels scanned`
         : "Historical message count",
 
@@ -363,13 +379,17 @@ function HomePage() {
     {
       label: "Daily average",
 
-      value: serverAnalytics
+      value: serverAnalytics?.available === false
+        ? "—"
+        : serverAnalytics
         ? serverAnalytics.averageMessagesPerCalendarDay.toFixed(1)
         : analyticsLoading
           ? "Loading..."
           : "Unavailable",
 
-      helper: serverAnalytics
+      helper: serverAnalytics?.available === false
+        ? "Stats temporarily unavailable."
+        : serverAnalytics
         ? `${serverAnalytics.averageMessagesPerActiveDay.toFixed(1)} on active days`
         : "Messages per calendar day",
 
@@ -382,10 +402,10 @@ function HomePage() {
   // REAL ACTIVITY CHART
   // --------------------------------------------------
 
-  const dailyChartData = serverAnalytics
+  const dailyChartData = serverAnalytics && serverAnalytics.available !== false
     ? buildDailyChartData(
         serverAnalytics,
-        serverOverview?.createdAt
+        serverOverview?.createdAt ?? undefined
       )
     : [];
 
@@ -612,7 +632,9 @@ function HomePage() {
             <span className="sample-badge">
               <span />
 
-              {serverAnalytics
+              {serverAnalytics?.available === false
+                ? "STATS PAUSED"
+                : serverAnalytics
                 ? serverAnalytics.historyComplete
                   ? "DISCORD ANALYTICS"
                   : "PARTIAL HISTORY"
@@ -623,9 +645,11 @@ function HomePage() {
 
           </div>
 
-          {serverError && !serverOverview && (
+          {(serverError || analyticsError) && (
             <div className="server-error">
-              Unable to retrieve server information: {serverError}
+              {serverOverview?.available === false || serverAnalytics?.available === false
+                ? "Stats temporarily unavailable."
+                : `Unable to retrieve server information: ${serverError || analyticsError}`}
             </div>
           )}
 
@@ -707,7 +731,13 @@ function HomePage() {
 
               <div className="chart-area">
 
-                {analyticsError && !serverAnalytics ? (
+                {serverAnalytics?.available === false ? (
+
+                  <div className="chart-footnote">
+                    Stats temporarily unavailable.
+                  </div>
+
+                ) : analyticsError && !serverAnalytics ? (
 
                   <div className="server-error">
                     Unable to load activity: {analyticsError}

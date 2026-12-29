@@ -34,6 +34,10 @@ public record ServerAnalyticsResponse(
 
         List<DailyActivityPoint> dailyActivity,
 
-        OffsetDateTime lastUpdated
+        OffsetDateTime lastUpdated,
+
+        boolean available,
+
+        String message
 
 ) {}

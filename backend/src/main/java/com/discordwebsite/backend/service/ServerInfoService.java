@@ -11,8 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -21,20 +19,25 @@ import java.time.temporal.ChronoUnit;
 @Service
 public class ServerInfoService {
 
+    static final String UNAVAILABLE_MESSAGE = "Stats temporarily unavailable.";
+
     private final ObjectProvider<JDA> jdaProvider;
     private final RestClient discordRestClient;
     private final String guildId;
+    private final boolean botEnabled;
 
     public ServerInfoService(
             ObjectProvider<JDA> jdaProvider,
             RestClient.Builder restClientBuilder,
-            @Value("${discord.bot-token}") String botToken,
+            @Value("${discord.bot-token:}") String botToken,
             @Value("${discord.guild-id}") String guildId,
-            @Value("${discord.api-url}") String apiUrl
+            @Value("${discord.api-url}") String apiUrl,
+            @Value("${discord.bot-enabled:false}") boolean botEnabled
     ) {
 
         this.jdaProvider = jdaProvider;
         this.guildId = guildId;
+        this.botEnabled = botEnabled;
 
         this.discordRestClient = restClientBuilder
                 .baseUrl(apiUrl)
@@ -51,72 +54,62 @@ public class ServerInfoService {
 
     public ServerOverviewResponse getServerOverview() {
 
+        if (!botEnabled) {
+            return unavailable();
+        }
+
         JDA jda = jdaProvider.getIfAvailable();
         if (jda == null) {
-            OffsetDateTime createdAt = OffsetDateTime.of(2026, 4, 16, 0, 0, 0, 0, ZoneOffset.UTC);
+            return unavailable();
+        }
+
+        try {
+            Guild guild = jda.getGuildById(guildId);
+
+            if (guild == null) {
+                return unavailable();
+            }
+
+            DiscordGuildCounts counts = discordRestClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/guilds/{guildId}")
+                            .queryParam("with_counts", true)
+                            .build(guildId)
+                    )
+                    .retrieve()
+                    .body(DiscordGuildCounts.class);
+
+            OffsetDateTime createdAt = guild.getTimeCreated();
             OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+            long ageInDays = ChronoUnit.DAYS.between(createdAt, now);
+
             return new ServerOverviewResponse(
-                    "Anything but Among us",
-                    "https://cdn.discordapp.com/icons/1493643162210668644/f3683c3547d0047e82c3aec62b2abd1b.webp?size=1280",
+                    guild.getName(),
+                    guild.getIconUrl(),
                     createdAt,
-                    ChronoUnit.DAYS.between(createdAt, now),
-                    12,
-                    4,
-                    now
+                    ageInDays,
+                    counts == null ? null : counts.approximateMemberCount(),
+                    counts == null ? null : counts.approximatePresenceCount(),
+                    now,
+                    true,
+                    null
             );
+        } catch (RuntimeException error) {
+            return unavailable();
         }
+    }
 
-        // Get our server from JDA.
-        Guild guild = jda.getGuildById(guildId);
-
-        if (guild == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Discord server not found. Check bot installation and server ID."
-            );
-        }
-
-        // Retrieve approximate server counts from Discord REST API.
-        DiscordGuildCounts counts = discordRestClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/guilds/{guildId}")
-                        .queryParam("with_counts", true)
-                        .build(guildId)
-                )
-                .retrieve()
-                .body(DiscordGuildCounts.class);
-
-        // Get server creation timestamp from its Snowflake ID.
-        OffsetDateTime createdAt = guild.getTimeCreated();
-
-        // Calculate the server's age.
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-
-        long ageInDays = ChronoUnit.DAYS.between(
-                createdAt,
-                now
-        );
-
+    private static ServerOverviewResponse unavailable() {
         return new ServerOverviewResponse(
-
-                guild.getName(),
-
-                guild.getIconUrl(),
-
-                createdAt,
-
-                ageInDays,
-
-                counts == null
-                        ? null
-                        : counts.approximateMemberCount(),
-
-                counts == null
-                        ? null
-                        : counts.approximatePresenceCount(),
-
-                now
-
+                "Anything but Among us",
+                null,
+                null,
+                0,
+                null,
+                null,
+                OffsetDateTime.now(ZoneOffset.UTC),
+                false,
+                UNAVAILABLE_MESSAGE
         );
     }
 }
