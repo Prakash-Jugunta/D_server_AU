@@ -52,6 +52,13 @@ class ApiSmokeTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.admin").value(false));
 
+        mockMvc.perform(get("/api/movies").session(session))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/game-recs").session(session))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/play/leaderboard").session(session))
+                .andExpect(status().isOk());
+
         MvcResult created = mockMvc.perform(post("/api/movies")
                         .session(session)
                         .with(csrf())

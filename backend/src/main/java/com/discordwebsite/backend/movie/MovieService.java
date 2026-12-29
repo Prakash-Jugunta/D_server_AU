@@ -42,10 +42,8 @@ public class MovieService {
     @Transactional(readOnly = true)
     public List<MovieView> list(String genre, String query, String viewerId) {
         databaseAvailability.require();
-        String cleanGenre = blankToNull(genre);
-        String cleanQuery = blankToNull(query);
         Map<Long, Long> likeCounts = likeCounts();
-        return movieRepo().search(cleanGenre, cleanQuery).stream()
+        return movieRepo().search(blankToEmpty(genre), blankToEmpty(query)).stream()
                 .map(movie -> toView(movie, likeCounts.getOrDefault(movie.getId(), 0L), viewerId))
                 .toList();
     }
@@ -123,7 +121,7 @@ public class MovieService {
     private Map<Long, Long> likeCounts() {
         Map<Long, Long> counts = new HashMap<>();
         for (Object[] row : likeRepo().countGroupedByMovie()) {
-            counts.put((Long) row[0], (Long) row[1]);
+            counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
         }
         return counts;
     }
@@ -159,7 +157,7 @@ public class MovieService {
         }
     }
 
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
+    private static String blankToEmpty(String value) {
+        return value == null || value.isBlank() ? "" : value.trim();
     }
 }

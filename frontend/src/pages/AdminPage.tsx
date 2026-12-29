@@ -49,108 +49,73 @@ export default function AdminPage() {
   }, []);
 
   return (
-    <div>
-      <div className="page-hero">
-        <span className="lobby-kicker">SERVER OWNER ONLY</span>
-        <h1>Admin portal</h1>
-        <p>Manage members, recommendations, and live Connect Four rooms.</p>
-      </div>
-      {error && <div className="banner">{error}</div>}
-
+    <div className="dashboard-feature">
+      <span className="dashboard-eyebrow">✦ SERVER OWNER ONLY ✦</span>
+      <h1>Admin</h1>
+      {error && <p className="dashboard-feature-error">{error}</p>}
       {stats && (
-        <div className="card-grid" style={{ marginBottom: 18 }}>
-          {[
-            ["Members", stats.users],
-            ["Movies", stats.movies],
-            ["Games", stats.games],
-            ["Matches", stats.matches],
-            ["Open rooms", stats.openRooms],
-          ].map(([label, value]) => (
-            <article className="lobby-card" key={String(label)}>
-              <span className="muted">{label}</span>
-              <h2>{value}</h2>
-            </article>
-          ))}
-        </div>
+        <p>
+          {stats.users} members · {stats.movies} movies · {stats.games} games · {stats.matches} matches · {stats.openRooms} open rooms
+        </p>
       )}
 
-      <div className="admin-layout">
-        <section className="panel">
-          <h2>Members</h2>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Discord ID</th>
-                <th>Last seen</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user) => (
-                <tr key={user.discordId}>
-                  <td>{user.displayName}</td>
-                  <td>{user.discordId}</td>
-                  <td>{new Date(user.lastSeenAt).toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="panel">
-          <h2>Live rooms</h2>
-          {rooms.map((room) => (
-            <div className="author-row" key={room.code} style={{ marginBottom: 10 }}>
-              <strong>{room.code}</strong>
-              <span className="muted">{room.status}</span>
-              <button
-                className="btn-danger"
-                type="button"
-                onClick={() =>
-                  void closeAdminRoom(room.code).then(() => load())
-                }
-              >
-                Close
-              </button>
+      <h2>Members</h2>
+      <ul className="dashboard-feature-list">
+        {users.map((user) => (
+          <li key={user.discordId}>
+            <div>
+              <strong>{user.displayName}</strong>
+              <span>{user.discordId}</span>
             </div>
-          ))}
-          {rooms.length === 0 && <p className="muted">No open rooms.</p>}
-        </section>
-      </div>
+          </li>
+        ))}
+      </ul>
 
-      <section className="panel" style={{ marginTop: 18 }}>
-        <h2>Movie moderation</h2>
+      <h2>Live rooms</h2>
+      <ul className="dashboard-feature-list">
+        {rooms.map((room) => (
+          <li key={room.code}>
+            <div>
+              <strong>{room.code}</strong>
+              <span>{room.status}</span>
+            </div>
+            <button type="button" onClick={() => void closeAdminRoom(room.code).then(() => load())}>
+              Close
+            </button>
+          </li>
+        ))}
+        {rooms.length === 0 && <li className="is-empty">No open rooms.</li>}
+      </ul>
+
+      <h2>Movies</h2>
+      <ul className="dashboard-feature-list">
         {movies.map((movie) => (
-          <div className="author-row" key={movie.id} style={{ marginBottom: 10 }}>
-            <strong>{movie.title}</strong>
-            <span className="muted">{movie.author.displayName}</span>
-            <button
-              className="btn-danger"
-              type="button"
-              onClick={() => void deleteAdminMovie(movie.id).then(() => load())}
-            >
+          <li key={movie.id}>
+            <div>
+              <strong>{movie.title}</strong>
+              <span>{movie.author.displayName}</span>
+            </div>
+            <button type="button" onClick={() => void deleteAdminMovie(movie.id).then(() => load())}>
               Delete
             </button>
-          </div>
+          </li>
         ))}
-      </section>
+      </ul>
 
-      <section className="panel" style={{ marginTop: 18 }}>
-        <h2>Game recommendation moderation</h2>
+      <h2>Game recommendations</h2>
+      <ul className="dashboard-feature-list">
         {games.map((game) => (
-          <div className="author-row" key={game.id} style={{ marginBottom: 10 }}>
-            <strong>{game.gameName}</strong>
-            <span className="muted">{game.author.displayName}</span>
-            <button
-              className="btn-danger"
-              type="button"
-              onClick={() => void deleteAdminGame(game.id).then(() => load())}
-            >
+          <li key={game.id}>
+            <div>
+              <strong>{game.gameName}</strong>
+              <span>{game.author.displayName}</span>
+            </div>
+            <button type="button" onClick={() => void deleteAdminGame(game.id).then(() => load())}>
               Delete
             </button>
-          </div>
+          </li>
         ))}
-      </section>
+      </ul>
     </div>
   );
 }

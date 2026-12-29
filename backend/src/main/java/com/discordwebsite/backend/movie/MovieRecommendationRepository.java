@@ -12,9 +12,9 @@ public interface MovieRecommendationRepository extends JpaRepository<MovieRecomm
 
     @Query("""
             select m from MovieRecommendation m
-            where (:genre is null or lower(m.genre) = lower(:genre))
+            where (:genre = '' or lower(m.genre) = lower(:genre))
               and (
-                    :query is null
+                    :query = ''
                     or lower(m.title) like lower(concat('%', :query, '%'))
                     or lower(m.review) like lower(concat('%', :query, '%'))
                   )

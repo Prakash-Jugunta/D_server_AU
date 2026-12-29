@@ -191,6 +191,8 @@
 ===================================== */
 
 .dashboard-nav {
+  position: relative;
+  z-index: 30;
   min-height: 76px;
 
   display: flex;
@@ -1553,6 +1555,168 @@
     flex-basis: 38px;
     margin-left: 0;
   }
+}
+
+.dashboard-more {
+  position: relative;
+  margin-left: 4px;
+}
+
+.dashboard-nav .dashboard-more-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: #c7c1e8;
+  border: 1px solid rgba(190, 170, 220, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.dashboard-more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid rgba(190, 170, 220, 0.22);
+  border-radius: 14px;
+  background: rgba(16, 18, 36, 0.96);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-more-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  color: #e8e4ff;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.dashboard-more-menu button:hover {
+  background: rgba(139, 124, 255, 0.16);
+}
+
+.dashboard-greeting:has(.dashboard-feature) {
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  overflow: auto;
+  max-height: min(72vh, 760px);
+}
+
+.dashboard-greeting:has(.dashboard-feature) .greeting-content {
+  width: 100%;
+  max-width: none;
+}
+
+.dashboard-feature h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+.dashboard-feature h2 {
+  margin: 18px 0 8px;
+  color: #d7d0ff;
+  font-size: 16px;
+}
+
+.dashboard-feature-error {
+  color: #ffb4c4;
+}
+
+.dashboard-feature-form,
+.dashboard-feature-toolbar,
+.dashboard-feature-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.dashboard-feature-form textarea,
+.dashboard-feature-form input,
+.dashboard-feature-form select,
+.dashboard-feature-toolbar input,
+.dashboard-feature-toolbar select,
+.dashboard-feature-split input {
+  min-width: 140px;
+  flex: 1 1 140px;
+  padding: 10px 12px;
+  color: #e8e4ff;
+  border: 1px solid rgba(166, 156, 233, 0.22);
+  border-radius: 10px;
+  background: rgba(16, 18, 36, 0.55);
+}
+
+.dashboard-feature-form textarea {
+  flex-basis: 100%;
+  min-height: 72px;
+}
+
+.dashboard-feature button {
+  padding: 10px 14px;
+  color: #eeeaff;
+  border: 1px solid rgba(172, 156, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(119, 98, 190, 0.22);
+}
+
+.dashboard-feature-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.dashboard-feature-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid rgba(166, 156, 233, 0.14);
+}
+
+.dashboard-feature-list strong,
+.dashboard-feature-list span,
+.dashboard-feature-list p {
+  display: block;
+}
+
+.dashboard-feature-list span,
+.dashboard-feature-list p,
+.dashboard-feature-list .is-empty {
+  color: #a1acc5;
+  font-size: 13px;
+}
+
+.dashboard-connect-board {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.dashboard-connect-board button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dashboard-connect-board button.red {
+  background: #e35d6a;
+}
+
+.dashboard-connect-board button.gold {
+  background: #e2c15a;
 }
 .game-content {
   width: 100%;

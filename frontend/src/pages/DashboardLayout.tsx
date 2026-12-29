@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Clapperboard,
   Gamepad2,
@@ -147,6 +147,9 @@ export default function DashboardLayout() {
       </aside>
 
       <main className="lobby-main">
+        <p>
+          <Link to="/dashboard">Back to dashboard</Link>
+        </p>
         {health && !health.databaseReachable && (
           <div className="banner">{health.message}</div>
         )}

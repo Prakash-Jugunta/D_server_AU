@@ -65,16 +65,12 @@ export default function GameRecsPage() {
   }
 
   return (
-    <div>
-      <div className="page-hero">
-        <span className="lobby-kicker">GAME NIGHT BOARD</span>
-        <h1>Game recommendations</h1>
-        <p>Every card uses the same template so the squad can compare picks quickly.</p>
-      </div>
+    <div className="dashboard-feature">
+      <span className="dashboard-eyebrow">✦ GAME NIGHT ✦</span>
+      <h1>Game recommendations</h1>
+      {error && <p className="dashboard-feature-error">{error}</p>}
 
-      {error && <div className="banner">{error}</div>}
-
-      <form className="panel form-grid" onSubmit={(event) => void onSubmit(event)}>
+      <form className="dashboard-feature-form" onSubmit={(event) => void onSubmit(event)}>
         <input
           required
           maxLength={160}
@@ -122,7 +118,6 @@ export default function GameRecsPage() {
           }
         />
         <textarea
-          className="full"
           required
           maxLength={800}
           placeholder="Why should the squad play this?"
@@ -131,12 +126,10 @@ export default function GameRecsPage() {
             setForm({ ...form, whyRecommend: event.target.value })
           }
         />
-        <button className="btn" type="submit">
-          Submit recommendation
-        </button>
+        <button type="submit">Submit recommendation</button>
       </form>
 
-      <div className="toolbar">
+      <div className="dashboard-feature-toolbar">
         <input
           placeholder="Search games"
           value={query}
@@ -157,36 +150,26 @@ export default function GameRecsPage() {
             <option key={item}>{item}</option>
           ))}
         </select>
-        <button className="btn-secondary" type="button" onClick={() => void load()}>
+        <button type="button" onClick={() => void load()}>
           Search
         </button>
       </div>
 
-      <div className="card-grid">
+      <ul className="dashboard-feature-list">
         {games.map((game) => (
-          <article className="lobby-card" key={game.id}>
-            <div className="meta-row">
-              <span className="pill">{game.platform}</span>
-              <span className="pill">{game.genre}</span>
-              <span className="pill">{game.difficulty}</span>
-            </div>
-            <h3>{game.gameName}</h3>
-            <p className="muted">{game.whyRecommend}</p>
-            <div className="stat-pills">
-              <span className="pill">{game.playtime}</span>
-              <span className="pill">{game.rating}/10</span>
-            </div>
-            <div className="author-row" style={{ marginTop: 12 }}>
-              {game.author.avatarUrl ? (
-                <img src={game.author.avatarUrl} alt="" />
-              ) : (
-                <div className="avatar-fallback">✦</div>
-              )}
+          <li key={game.id}>
+            <div>
+              <strong>{game.gameName}</strong>
+              <span>
+                {game.platform} · {game.genre} · {game.difficulty} · {game.playtime} · {game.rating}/10
+              </span>
+              <p>{game.whyRecommend}</p>
               <span>{game.author.displayName}</span>
             </div>
-          </article>
+          </li>
         ))}
-      </div>
+        {games.length === 0 && !error && <li className="is-empty">No game recommendations yet.</li>}
+      </ul>
     </div>
   );
 }

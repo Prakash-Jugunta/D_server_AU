@@ -10,10 +10,10 @@ public interface GameRecommendationRepository extends JpaRepository<GameRecommen
 
     @Query("""
             select g from GameRecommendation g
-            where (:genre is null or lower(g.genre) = lower(:genre))
-              and (:platform is null or lower(g.platform) = lower(:platform))
+            where (:genre = '' or lower(g.genre) = lower(:genre))
+              and (:platform = '' or lower(g.platform) = lower(:platform))
               and (
-                    :query is null
+                    :query = ''
                     or lower(g.gameName) like lower(concat('%', :query, '%'))
                     or lower(g.whyRecommend) like lower(concat('%', :query, '%'))
                   )

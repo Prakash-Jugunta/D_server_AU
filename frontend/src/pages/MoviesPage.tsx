@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Heart } from "lucide-react";
 import {
   createMovie,
   likeMovie,
@@ -47,8 +46,6 @@ export default function MoviesPage() {
     void load();
   }, [genre]);
 
-  const visible = useMemo(() => movies, [movies]);
-
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
@@ -67,16 +64,12 @@ export default function MoviesPage() {
   }
 
   return (
-    <div>
-      <div className="page-hero">
-        <span className="lobby-kicker">WATCH LIST</span>
-        <h1>Movie recommendations</h1>
-        <p>Post a film, search the board, and upvote the ones the squad should queue next.</p>
-      </div>
+    <div className="dashboard-feature">
+      <span className="dashboard-eyebrow">✦ WATCH LIST ✦</span>
+      <h1>Movies</h1>
+      {error && <p className="dashboard-feature-error">{error}</p>}
 
-      {error && <div className="banner">{error}</div>}
-
-      <form className="panel form-grid" onSubmit={(event) => void onSubmit(event)}>
+      <form className="dashboard-feature-form" onSubmit={(event) => void onSubmit(event)}>
         <input
           required
           maxLength={160}
@@ -107,19 +100,18 @@ export default function MoviesPage() {
           onChange={(event) => setForm({ ...form, posterUrl: event.target.value })}
         />
         <textarea
-          className="full"
           required
           maxLength={800}
           placeholder="Short review"
           value={form.review}
           onChange={(event) => setForm({ ...form, review: event.target.value })}
         />
-        <button className="btn" disabled={saving} type="submit">
+        <button type="submit" disabled={saving}>
           {saving ? "Posting..." : "Post recommendation"}
         </button>
       </form>
 
-      <div className="toolbar">
+      <div className="dashboard-feature-toolbar">
         <input
           placeholder="Search titles or reviews"
           value={query}
@@ -131,55 +123,37 @@ export default function MoviesPage() {
             <option key={item}>{item}</option>
           ))}
         </select>
-        <button className="btn-secondary" type="button" onClick={() => void load()}>
+        <button type="button" onClick={() => void load()}>
           Search
         </button>
       </div>
 
-      <div className="card-grid">
-        {visible.map((movie) => (
-          <article className="lobby-card" key={movie.id}>
-            <div
-              className="movie-poster"
-              style={
-                movie.posterUrl
-                  ? { backgroundImage: `url(${movie.posterUrl})` }
-                  : undefined
+      <ul className="dashboard-feature-list">
+        {movies.map((movie) => (
+          <li key={movie.id}>
+            <div>
+              <strong>{movie.title}</strong>
+              <span>
+                {movie.genre} · {movie.rating}/10 · {movie.author.displayName}
+              </span>
+              <p>{movie.review}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                void likeMovie(movie.id).then((updated) =>
+                  setMovies((current) =>
+                    current.map((item) => (item.id === updated.id ? updated : item))
+                  )
+                )
               }
             >
-              {!movie.posterUrl && <span>{movie.title}</span>}
-            </div>
-            <div className="meta-row">
-              <span className="pill">{movie.genre}</span>
-              <span className="pill">{movie.rating}/10</span>
-            </div>
-            <h3>{movie.title}</h3>
-            <p className="muted">{movie.review}</p>
-            <div className="author-row">
-              {movie.author.avatarUrl ? (
-                <img src={movie.author.avatarUrl} alt="" />
-              ) : (
-                <div className="avatar-fallback">✦</div>
-              )}
-              <span>{movie.author.displayName}</span>
-              <button
-                className="btn-secondary"
-                type="button"
-                onClick={() =>
-                  void likeMovie(movie.id).then((updated) =>
-                    setMovies((current) =>
-                      current.map((item) => (item.id === updated.id ? updated : item))
-                    )
-                  )
-                }
-              >
-                <Heart size={15} fill={movie.likedByMe ? "currentColor" : "none"} />
-                {movie.likes}
-              </button>
-            </div>
-          </article>
+              {movie.likedByMe ? "Liked" : "Like"} · {movie.likes}
+            </button>
+          </li>
         ))}
-      </div>
+        {movies.length === 0 && !error && <li className="is-empty">No movie recommendations yet.</li>}
+      </ul>
     </div>
   );
 }
