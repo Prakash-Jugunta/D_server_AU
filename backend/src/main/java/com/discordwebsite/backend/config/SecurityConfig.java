@@ -30,7 +30,7 @@ public class SecurityConfig {
     private final DiscordOAuth2UserService discordOAuth2UserService;
     private final DiscordLoginFailureHandler discordLoginFailureHandler;
 
-    @Value("${app.frontend-url:http://localhost:5173}")
+    @Value("${app.frontend-url:https://d-server-au.vercel.app}")
     private String frontendUrl;
 
     @Value("${app.dev-login:false}")
@@ -112,12 +112,7 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of(
-                        "http://localhost:5173",
-                        "https://d-server-au.vercel.app"
-                )
-        );
+        configuration.setAllowedOrigins(FrontendOrigins.allowedOrigins(frontendUrl));
 
         configuration.setAllowedMethods(
                 List.of(
