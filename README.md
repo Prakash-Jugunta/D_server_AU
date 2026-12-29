@@ -92,6 +92,7 @@ Optional: if you later add a `VITE_` variable, rebuild the frontend after settin
 10. Vercel and Render both continue to auto-deploy from `main`. Existing build and start commands stay the same:
    - Frontend: `npm run build` in `frontend`
    - Backend: the existing Dockerfile (`java -Dserver.port=${PORT:-8080} -jar app.jar`)
+11. The backend Docker build resolves Maven dependencies through Google's Maven Central mirror and retries HTTP 429 responses. The runtime image and start command are unchanged.
 
 ## Discord bot temporarily disabled
 
