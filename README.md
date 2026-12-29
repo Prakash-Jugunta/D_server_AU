@@ -62,6 +62,7 @@ Open `http://localhost:5173`.
 | `REALTIME_PUBLIC_URL` | yes for production multiplayer | Public backend origin used by the browser WebSocket, e.g. `wss://the-lobby-backend-pv9d.onrender.com` |
 | `REALTIME_TOKEN_SECRET` | optional | HMAC secret for short-lived game tokens. Defaults to the Discord client secret |
 | `APP_DEV_LOGIN` | no | Leave unset or `false` in production |
+| `FRONTEND_URL` | recommended | Frontend origin for OAuth redirects, CORS, and WebSockets. Defaults to `https://d-server-au.vercel.app` |
 
 Spring also accepts `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` if you prefer JDBC values over `DATABASE_URL`.
 
@@ -82,10 +83,11 @@ Optional: if you later add a `VITE_` variable, rebuild the frontend after settin
 3. Set `ADMIN_DISCORD_IDS` as a comma-separated list of Discord user IDs, for example `1165706196729221301,863071631961620500`. This is required while the bot is disabled.
 4. Leave `DISCORD_BOT_ENABLED` unset or `false`. The backend will start without connecting to Discord.
 5. Keep the existing Discord redirect URL. No new Discord OAuth scopes are required (`identify` and `guilds` are enough).
-6. Do **not** set `SPRING_PROFILES_ACTIVE=dev`, `SPRING_PROFILES_ACTIVE=local`, or `APP_DEV_LOGIN=true` on Render.
-7. Merge only after the database exists if you want movies, game recs, and the leaderboard to work immediately. Merging before that will not take the current site down.
-8. Render will run Flyway on startup and create the schema automatically.
-9. Vercel and Render both continue to auto-deploy from `main`. Existing build and start commands stay the same:
+6. Optionally set `FRONTEND_URL=https://d-server-au.vercel.app` on Render. Failed Discord logins now redirect to that site's `/access-denied` page instead of localhost.
+7. Do **not** set `SPRING_PROFILES_ACTIVE=dev`, `SPRING_PROFILES_ACTIVE=local`, or `APP_DEV_LOGIN=true` on Render.
+8. Merge only after the database exists if you want movies, game recs, and the leaderboard to work immediately. Merging before that will not take the current site down.
+9. Render will run Flyway on startup and create the schema automatically.
+10. Vercel and Render both continue to auto-deploy from `main`. Existing build and start commands stay the same:
    - Frontend: `npm run build` in `frontend`
    - Backend: the existing Dockerfile (`java -Dserver.port=${PORT:-8080} -jar app.jar`)
 
