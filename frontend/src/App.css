@@ -1290,6 +1290,56 @@
   margin-top: 22px;
 }
 
+.id-login-form {
+  margin: 18px 0 8px;
+  max-width: 520px;
+}
+
+.id-login-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #d7def2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.id-login-row {
+  display: flex;
+  gap: 10px;
+}
+
+.id-login-row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(168, 184, 224, 0.2);
+  border-radius: 12px;
+  background: rgba(7, 11, 22, 0.7);
+  color: #eef2ff;
+  padding: 11px 12px;
+  font: inherit;
+}
+
+.id-login-help,
+.id-login-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.id-login-help {
+  color: #9aa8c7;
+}
+
+.id-login-error {
+  color: #ffb4be;
+}
+
+@media (max-width: 650px) {
+  .id-login-row {
+    flex-direction: column;
+  }
+}
+
 .footer-credit {
   flex-wrap: wrap;
 }

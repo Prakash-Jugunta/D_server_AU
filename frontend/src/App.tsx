@@ -47,6 +47,8 @@ import PlayPage from "./pages/PlayPage";
 import LeaderboardPage from "./pages/LeaderboardPage";
 import AdminPage from "./pages/AdminPage";
 import { API_BASE_URL } from "./services/authApi";
+import { getHealth } from "./services/api";
+import IdLoginForm from "./components/IdLoginForm";
 
 // --------------------------------------------------
 // FORMAT HELPERS
@@ -183,6 +185,14 @@ function HomePage() {
 
   const [analyticsError, setAnalyticsError] =
     useState<string | null>(null);
+
+  const [idLoginEnabled, setIdLoginEnabled] = useState(false);
+
+  useEffect(() => {
+    getHealth()
+      .then((health) => setIdLoginEnabled(Boolean(health.idLoginEnabled)))
+      .catch(() => setIdLoginEnabled(false));
+  }, []);
 
   // --------------------------------------------------
   // FETCH SERVER INFORMATION
@@ -520,6 +530,8 @@ function HomePage() {
               </div>
 
             </div>
+
+            {idLoginEnabled && <IdLoginForm />}
 
             <div className="hero-actions">
               <button

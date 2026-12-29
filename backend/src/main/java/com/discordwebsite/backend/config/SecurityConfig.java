@@ -67,6 +67,7 @@ public class SecurityConfig {
                     auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/server/**", "/api/analytics/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/health", "/api/csrf").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, "/api/auth/id-login").permitAll();
                     auth.requestMatchers("/ws/**").permitAll();
                     if (devLogin) {
                         auth.requestMatchers("/api/dev/**").permitAll();

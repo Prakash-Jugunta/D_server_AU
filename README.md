@@ -63,6 +63,8 @@ Open `http://localhost:5173`.
 | `REALTIME_TOKEN_SECRET` | optional | HMAC secret for short-lived game tokens. Defaults to the Discord client secret |
 | `APP_DEV_LOGIN` | no | Leave unset or `false` in production |
 | `FRONTEND_URL` | recommended | Frontend origin for OAuth redirects, CORS, and WebSockets. Defaults to `https://d-server-au.vercel.app` |
+| `ID_LOGIN_ENABLED` | no | Temporary ID login. Defaults to `false`. Unset it to turn the feature off |
+| `ID_LOGIN_ALLOWED_IDS` | yes if ID login is on | Comma-separated Discord user IDs allowed to use ID login. Spaces are trimmed. If empty, `ADMIN_DISCORD_IDS` is used |
 
 Spring also accepts `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` if you prefer JDBC values over `DATABASE_URL`.
 
@@ -105,6 +107,14 @@ To re-enable later, after Discord's rate limit clears:
 1. Set `DISCORD_BOT_ENABLED=true` on Render.
 2. Confirm `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` are still set.
 3. Redeploy the backend.
+
+## Temporary ID login
+
+Discord OAuth is currently unreliable in production because Discord/Cloudflare rate-limits Render's IP. `ID_LOGIN_ENABLED=true` turns on a temporary fallback: `POST /api/auth/id-login` with `{ "discordId": "..." }`.
+
+This is temporary and insecure by design. Discord user IDs are public, so anyone who knows an allow-listed ID could sign in as that person. That is why the endpoint only accepts IDs from `ID_LOGIN_ALLOWED_IDS`, or from `ADMIN_DISCORD_IDS` if that list is empty. CSRF is still required, and the endpoint is rate-limited.
+
+To turn it off, unset `ID_LOGIN_ENABLED` or set it to `false`, then redeploy the backend.
 
 ## Admin access
 

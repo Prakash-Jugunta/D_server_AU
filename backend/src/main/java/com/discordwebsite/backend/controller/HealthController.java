@@ -2,6 +2,7 @@ package com.discordwebsite.backend.controller;
 
 import com.discordwebsite.backend.config.DatabaseAvailability;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,13 +15,16 @@ public class HealthController {
 
     private final DatabaseAvailability databaseAvailability;
     private final ObjectProvider<DataSource> dataSource;
+    private final boolean idLoginEnabled;
 
     public HealthController(
             DatabaseAvailability databaseAvailability,
-            ObjectProvider<DataSource> dataSource
+            ObjectProvider<DataSource> dataSource,
+            @Value("${app.id-login-enabled:false}") boolean idLoginEnabled
     ) {
         this.databaseAvailability = databaseAvailability;
         this.dataSource = dataSource;
+        this.idLoginEnabled = idLoginEnabled;
     }
 
     @GetMapping("/api/health")
@@ -47,6 +51,7 @@ public class HealthController {
                 "status", "ok",
                 "databaseConfigured", configured,
                 "databaseReachable", reachable,
+                "idLoginEnabled", idLoginEnabled,
                 "message", databaseMessage
         );
     }
