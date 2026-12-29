@@ -1546,6 +1546,49 @@
   opacity: 0.55;
 }
 
+.dashboard-more {
+  position: relative;
+  margin-left: 4px;
+}
+
+.dashboard-nav .dashboard-more-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: #c7c1e8;
+  border: 1px solid rgba(190, 170, 220, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.dashboard-more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid rgba(190, 170, 220, 0.22);
+  border-radius: 14px;
+  background: rgba(16, 18, 36, 0.96);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-more-menu a {
+  display: block;
+  padding: 10px 12px;
+  color: #e8e4ff;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.dashboard-more-menu a:hover {
+  background: rgba(139, 124, 255, 0.16);
+}
+
 @media (max-width: 480px) {
   .dashboard-nav .dashboard-logout-button {
     width: 38px;

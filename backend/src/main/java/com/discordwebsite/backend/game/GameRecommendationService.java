@@ -41,7 +41,7 @@ public class GameRecommendationService {
     @Transactional(readOnly = true)
     public List<GameRecommendationView> list(String genre, String platform, String query) {
         databaseAvailability.require();
-        return gameRepo().search(blankToNull(genre), blankToNull(platform), blankToNull(query))
+        return gameRepo().search(blankToEmpty(genre), blankToEmpty(platform), blankToEmpty(query))
                 .stream()
                 .map(this::toView)
                 .toList();
@@ -116,7 +116,7 @@ public class GameRecommendationService {
                 .orElse(trimmed);
     }
 
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
+    private static String blankToEmpty(String value) {
+        return value == null || value.isBlank() ? "" : value.trim();
     }
 }

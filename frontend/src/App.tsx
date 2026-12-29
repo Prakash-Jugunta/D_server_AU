@@ -40,7 +40,7 @@ import {
 
 import "./App.css";
 import DashboardLayout from "./pages/DashboardLayout";
-import DashboardHome from "./pages/DashboardHome";
+import DashBoard from "./pages/DashBoard";
 import MoviesPage from "./pages/MoviesPage";
 import GameRecsPage from "./pages/GameRecsPage";
 import PlayPage from "./pages/PlayPage";
@@ -1275,14 +1275,14 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/access-denied" element={<AccessDenied />} />
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<DashboardHome />} />
-          <Route path="movies" element={<MoviesPage />} />
-          <Route path="games" element={<GameRecsPage />} />
-          <Route path="play" element={<PlayPage />} />
-          <Route path="play/:code" element={<PlayPage />} />
-          <Route path="leaderboard" element={<LeaderboardPage />} />
-          <Route path="admin" element={<AdminPage />} />
+        <Route path="/dashboard" element={<DashBoard />} />
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard/movies" element={<MoviesPage />} />
+          <Route path="/dashboard/games" element={<GameRecsPage />} />
+          <Route path="/dashboard/play" element={<PlayPage />} />
+          <Route path="/dashboard/play/:code" element={<PlayPage />} />
+          <Route path="/dashboard/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/dashboard/admin" element={<AdminPage />} />
         </Route>
       </Routes>
       <Analytics />

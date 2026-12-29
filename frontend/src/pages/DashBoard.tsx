@@ -1,14 +1,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { ArrowLeft, Bell, ChevronRight, LogOut, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Bell, ChevronRight, LogOut, MoreVertical, X } from "lucide-react";
 import "./DashBoard.css";
 
 import {
   getCurrentUser,
+  logout,
   API_BASE_URL,
   type DiscordUser,
 } from "../services/authApi";
+import { getHealth } from "../services/api";
 
 import SilkypinGreetingCard from "../components/SilkypinGreetingCard";
 import TreeGreetingCard from "../components/TreeGreetingCard";
@@ -33,12 +36,13 @@ const snowflakes = Array.from({ length: 55 }, (_, i) => ({
   size: `${3 + (i % 4)}px`,
 }));
 
-function DashBoard({ embedded = false }: { embedded?: boolean }) {
+function DashBoard() {
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"home" | "events" | "community" | "game">("home");
   const [loggingOut, setLoggingOut] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [selectedCommunityNotification, setSelectedCommunityNotification] = useState<"notification-1" | "notification-2" | null>(null);
 
   // Greeting popup
@@ -71,8 +75,10 @@ function DashBoard({ embedded = false }: { embedded?: boolean }) {
           err instanceof Error &&
           err.message === "UNAUTHENTICATED"
         ) {
-          window.location.href =
-            `${API_BASE_URL}/oauth2/authorization/discord`;
+          const health = await getHealth().catch(() => null);
+          window.location.href = health?.idLoginEnabled
+            ? "/#id-login"
+            : `${API_BASE_URL}/oauth2/authorization/discord`;
           return;
         }
 
@@ -94,7 +100,6 @@ function DashBoard({ embedded = false }: { embedded?: boolean }) {
     setLoggingOut(true);
 
     try {
-      const { logout } = await import("../services/authApi");
       await logout();
       window.location.href = "/";
     } catch (err) {
@@ -169,10 +174,9 @@ function DashBoard({ embedded = false }: { embedded?: boolean }) {
   };
 
   return (
-    <div className={`member-dashboard${embedded ? " is-embedded" : ""}`}>
+    <div className="member-dashboard">
 
       {/* Falling snow */}
-      {!embedded && (
       <div className="dashboard-snow" aria-hidden="true">
         {snowflakes.map((snow) => (
           <span
@@ -188,7 +192,6 @@ function DashBoard({ embedded = false }: { embedded?: boolean }) {
           />
         ))}
       </div>
-      )}
 
       {/* Christmas lights */}
       <div className="christmas-lights" aria-hidden="true">
@@ -252,7 +255,6 @@ function DashBoard({ embedded = false }: { embedded?: boolean }) {
               Game
             </button>
 
-            {!embedded && (
             <button
               type="button"
               className="dashboard-logout-button"
@@ -263,7 +265,29 @@ function DashBoard({ embedded = false }: { embedded?: boolean }) {
             >
               <LogOut size={18} aria-hidden="true" />
             </button>
-            )}
+
+            <div className="dashboard-more">
+              <button
+                type="button"
+                className="dashboard-more-button"
+                aria-label="More features"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <MoreVertical size={18} aria-hidden="true" />
+              </button>
+              {menuOpen && (
+                <div className="dashboard-more-menu" role="menu">
+                  <Link to="/dashboard/movies" role="menuitem">Movie recommendations</Link>
+                  <Link to="/dashboard/games" role="menuitem">Game recommendations</Link>
+                  <Link to="/dashboard/play" role="menuitem">Play Connect Four</Link>
+                  <Link to="/dashboard/leaderboard" role="menuitem">Leaderboard</Link>
+                  {user?.admin && (
+                    <Link to="/dashboard/admin" role="menuitem">Admin</Link>
+                  )}
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* One content panel. The profile sidebar and dashboard shell stay fixed. */}
