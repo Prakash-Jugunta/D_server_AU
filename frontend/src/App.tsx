@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route, useParams } from "react-router-dom";
 import AccessDenied from "./pages/AccessDenied";
 
 import {
@@ -39,13 +39,7 @@ import {
 } from "./services/serverApi";
 
 import "./App.css";
-import DashboardLayout from "./pages/DashboardLayout";
 import DashBoard from "./pages/DashBoard";
-import MoviesPage from "./pages/MoviesPage";
-import GameRecsPage from "./pages/GameRecsPage";
-import PlayPage from "./pages/PlayPage";
-import LeaderboardPage from "./pages/LeaderboardPage";
-import AdminPage from "./pages/AdminPage";
 import { API_BASE_URL } from "./services/authApi";
 import { getHealth } from "./services/api";
 import IdLoginForm from "./components/IdLoginForm";
@@ -1269,6 +1263,20 @@ function HomePage() {
   
 }
 
+function RedirectToDashboard({ section }: { section: string }) {
+  sessionStorage.setItem("lobby-dashboard-section", section);
+  return <Navigate to="/dashboard" replace />;
+}
+
+function RedirectPlayRoom() {
+  const { code } = useParams();
+  sessionStorage.setItem("lobby-dashboard-section", "play");
+  if (code) {
+    sessionStorage.setItem("lobby-play-code", code.toUpperCase());
+  }
+  return <Navigate to="/dashboard" replace />;
+}
+
 function App() {
   return (
     <>
@@ -1276,14 +1284,12 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/access-denied" element={<AccessDenied />} />
         <Route path="/dashboard" element={<DashBoard />} />
-        <Route element={<DashboardLayout />}>
-          <Route path="/dashboard/movies" element={<MoviesPage />} />
-          <Route path="/dashboard/games" element={<GameRecsPage />} />
-          <Route path="/dashboard/play" element={<PlayPage />} />
-          <Route path="/dashboard/play/:code" element={<PlayPage />} />
-          <Route path="/dashboard/leaderboard" element={<LeaderboardPage />} />
-          <Route path="/dashboard/admin" element={<AdminPage />} />
-        </Route>
+        <Route path="/dashboard/movies" element={<RedirectToDashboard section="movies" />} />
+        <Route path="/dashboard/games" element={<RedirectToDashboard section="games" />} />
+        <Route path="/dashboard/play" element={<RedirectToDashboard section="play" />} />
+        <Route path="/dashboard/play/:code" element={<RedirectPlayRoom />} />
+        <Route path="/dashboard/leaderboard" element={<RedirectToDashboard section="leaderboard" />} />
+        <Route path="/dashboard/admin" element={<RedirectToDashboard section="admin" />} />
       </Routes>
       <Analytics />
     </>

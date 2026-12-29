@@ -1,9 +1,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { Link } from "react-router-dom";
 import { ArrowLeft, Bell, ChevronRight, LogOut, MoreVertical, X } from "lucide-react";
 import "./DashBoard.css";
+import MoviesPage from "./MoviesPage";
+import GameRecsPage from "./GameRecsPage";
+import PlayPage from "./PlayPage";
+import LeaderboardPage from "./LeaderboardPage";
+import AdminPage from "./AdminPage";
 
 import {
   getCurrentUser,
@@ -28,6 +32,32 @@ const ROXX_DISCORD_ID = "1495085350710939670";
 const RU_DISCORD_ID = "1387064264552087673";
 const JK_DISCORD_ID = "863071631961620500";
 
+type DashboardSection =
+  | "home"
+  | "events"
+  | "community"
+  | "game"
+  | "movies"
+  | "games"
+  | "play"
+  | "leaderboard"
+  | "admin";
+
+function readHandoffSection(): DashboardSection {
+  const stored = sessionStorage.getItem("lobby-dashboard-section");
+  sessionStorage.removeItem("lobby-dashboard-section");
+  if (
+    stored === "movies" ||
+    stored === "games" ||
+    stored === "play" ||
+    stored === "leaderboard" ||
+    stored === "admin"
+  ) {
+    return stored;
+  }
+  return "home";
+}
+
 const snowflakes = Array.from({ length: 55 }, (_, i) => ({
   id: i,
   left: `${(i * 37) % 100}%`,
@@ -40,7 +70,7 @@ function DashBoard() {
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<"home" | "events" | "community" | "game">("home");
+  const [activeSection, setActiveSection] = useState<DashboardSection>(readHandoffSection);
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedCommunityNotification, setSelectedCommunityNotification] = useState<"notification-1" | "notification-2" | null>(null);
@@ -255,17 +285,6 @@ function DashBoard() {
               Game
             </button>
 
-            <button
-              type="button"
-              className="dashboard-logout-button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              aria-label="Log out"
-              title={loggingOut ? "Logging out..." : "Logout"}
-            >
-              <LogOut size={18} aria-hidden="true" />
-            </button>
-
             <div className="dashboard-more">
               <button
                 type="button"
@@ -278,16 +297,27 @@ function DashBoard() {
               </button>
               {menuOpen && (
                 <div className="dashboard-more-menu" role="menu">
-                  <Link to="/dashboard/movies" role="menuitem">Movie recommendations</Link>
-                  <Link to="/dashboard/games" role="menuitem">Game recommendations</Link>
-                  <Link to="/dashboard/play" role="menuitem">Play Connect Four</Link>
-                  <Link to="/dashboard/leaderboard" role="menuitem">Leaderboard</Link>
+                  <button type="button" role="menuitem" onClick={() => { setActiveSection("movies"); setMenuOpen(false); }}>Movies</button>
+                  <button type="button" role="menuitem" onClick={() => { setActiveSection("games"); setMenuOpen(false); }}>Game recommendations</button>
+                  <button type="button" role="menuitem" onClick={() => { setActiveSection("play"); setMenuOpen(false); }}>Connect Four</button>
+                  <button type="button" role="menuitem" onClick={() => { setActiveSection("leaderboard"); setMenuOpen(false); }}>Leaderboard</button>
                   {user?.admin && (
-                    <Link to="/dashboard/admin" role="menuitem">Admin</Link>
+                    <button type="button" role="menuitem" onClick={() => { setActiveSection("admin"); setMenuOpen(false); }}>Admin</button>
                   )}
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              className="dashboard-logout-button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              aria-label="Log out"
+              title="Log out"
+            >
+              <LogOut size={18} aria-hidden="true" />
+            </button>
           </nav>
 
           {/* One content panel. The profile sidebar and dashboard shell stay fixed. */}
@@ -424,6 +454,36 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                 <div className="dashboard-game-panel">
                   <SnakeGame avatarUrl={user?.avatarUrl ?? undefined} />
                 </div>
+              </div>
+            )}
+
+            {activeSection === "movies" && (
+              <div className="greeting-content section-content" key="movies">
+                <MoviesPage />
+              </div>
+            )}
+
+            {activeSection === "games" && (
+              <div className="greeting-content section-content" key="games">
+                <GameRecsPage />
+              </div>
+            )}
+
+            {activeSection === "play" && (
+              <div className="greeting-content section-content" key="play">
+                <PlayPage />
+              </div>
+            )}
+
+            {activeSection === "leaderboard" && (
+              <div className="greeting-content section-content" key="leaderboard">
+                <LeaderboardPage />
+              </div>
+            )}
+
+            {activeSection === "admin" && user?.admin && (
+              <div className="greeting-content section-content" key="admin">
+                <AdminPage />
               </div>
             )}
           </main>

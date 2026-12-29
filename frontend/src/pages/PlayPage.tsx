@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   createRoom,
   getPlaySession,
@@ -15,11 +14,14 @@ function cellClass(value: number): string {
 }
 
 export default function PlayPage() {
-  const { code } = useParams();
-  const navigate = useNavigate();
   const socketRef = useRef<WebSocket | null>(null);
+  const [code, setCode] = useState(() => {
+    const stored = sessionStorage.getItem("lobby-play-code") ?? "";
+    sessionStorage.removeItem("lobby-play-code");
+    return stored;
+  });
   const [room, setRoom] = useState<RoomState | null>(null);
-  const [joinCode, setJoinCode] = useState(code ?? "");
+  const [joinCode, setJoinCode] = useState(code);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("Idle");
   const [discordId, setDiscordId] = useState<string>("");
@@ -27,6 +29,10 @@ export default function PlayPage() {
   const mySeat = useMemo(() => {
     return room?.players.find((player) => player.discordId === discordId)?.seat ?? 0;
   }, [room, discordId]);
+
+  function openRoom(nextCode: string) {
+    setCode(nextCode);
+  }
 
   useEffect(() => {
     if (!code) return;
@@ -87,7 +93,7 @@ export default function PlayPage() {
   async function handleCreate() {
     try {
       const created = await createRoom();
-      navigate(`/dashboard/play/${created.code}`);
+      openRoom(created.code);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create a room.");
     }
@@ -96,7 +102,7 @@ export default function PlayPage() {
   async function handleJoin() {
     try {
       const joined = await joinRoom(joinCode.trim().toUpperCase());
-      navigate(`/dashboard/play/${joined.code}`);
+      openRoom(joined.code);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to join that room.");
     }
@@ -113,115 +119,84 @@ export default function PlayPage() {
   const winner = room?.players.find((player) => player.discordId === room.winnerId);
 
   return (
-    <div>
-      <div className="page-hero">
-        <span className="lobby-kicker">LIVE MULTIPLAYER</span>
-        <h1>Connect Four</h1>
-        <p>
-          Create a room, share the code, and play in real time. The socket server
-          runs on the Render backend.
-        </p>
-      </div>
-
-      {error && <div className="banner">{error}</div>}
+    <div className="dashboard-feature">
+      <span className="dashboard-eyebrow">✦ LIVE MULTIPLAYER ✦</span>
+      <h1>Connect Four</h1>
+      {error && <p className="dashboard-feature-error">{error}</p>}
 
       {!code ? (
-        <div className="play-layout">
-          <section className="panel">
-            <h2>Start a match</h2>
-            <p className="muted">Host a room and send the code to someone in the server.</p>
-            <button className="btn" type="button" onClick={() => void handleCreate()}>
+        <div className="dashboard-feature-split">
+          <div>
+            <p>Create a room and share the code.</p>
+            <button type="button" onClick={() => void handleCreate()}>
               Create room
             </button>
-          </section>
-          <section className="panel">
-            <h2>Join with a code</h2>
+          </div>
+          <div>
             <input
               value={joinCode}
               onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
               placeholder="ABC123"
               maxLength={6}
             />
-            <button
-              className="btn-secondary"
-              type="button"
-              style={{ marginTop: 12 }}
-              onClick={() => void handleJoin()}
-            >
+            <button type="button" onClick={() => void handleJoin()}>
               Join room
             </button>
-          </section>
+          </div>
         </div>
       ) : (
-        <div className="play-layout">
-          <section className="panel">
-            <div className="meta-row">
-              <span className="pill">Room {code}</span>
-              <span className="pill">{status}</span>
-              <span className="pill">{room?.status ?? "loading"}</span>
-            </div>
-            <div className="connect-board" style={{ marginTop: 16 }}>
-              {room?.board.flatMap((row, rowIndex) =>
-                row.map((value, columnIndex) => (
-                  <button
-                    key={`${rowIndex}-${columnIndex}`}
-                    type="button"
-                    className={cellClass(value)}
-                    onClick={() => drop(columnIndex)}
-                    aria-label={`Drop in column ${columnIndex + 1}`}
-                  />
-                ))
-              )}
-            </div>
-            {room?.status === "finished" && (
-              <div style={{ marginTop: 16 }}>
-                <p>
-                  {room.draw
-                    ? "It's a draw."
-                    : `${winner?.displayName ?? "Someone"} wins.`}
-                </p>
-                <button className="btn" type="button" onClick={rematch}>
-                  Rematch
-                </button>
-              </div>
+        <div>
+          <p>
+            Room {code} · {status} · {room?.status ?? "loading"}
+          </p>
+          <div className="dashboard-connect-board">
+            {room?.board.flatMap((row, rowIndex) =>
+              row.map((value, columnIndex) => (
+                <button
+                  key={`${rowIndex}-${columnIndex}`}
+                  type="button"
+                  className={cellClass(value)}
+                  onClick={() => drop(columnIndex)}
+                  aria-label={`Drop in column ${columnIndex + 1}`}
+                />
+              ))
             )}
-          </section>
-          <section className="panel">
-            <h2>Players</h2>
+          </div>
+          {room?.status === "finished" && (
+            <p>
+              {room.draw
+                ? "It's a draw."
+                : `${winner?.displayName ?? "Someone"} wins.`}{" "}
+              <button type="button" onClick={rematch}>
+                Rematch
+              </button>
+            </p>
+          )}
+          <ul className="dashboard-feature-list">
             {room?.players.map((player) => (
-              <div className="author-row" key={player.discordId} style={{ marginTop: 10 }}>
-                {player.avatarUrl ? (
-                  <img src={player.avatarUrl} alt="" />
-                ) : (
-                  <div className="avatar-fallback">✦</div>
-                )}
+              <li key={player.discordId}>
                 <div>
                   <strong>{player.displayName}</strong>
-                  <div className="muted">
+                  <span>
                     {player.seat === 1 ? "Red" : "Gold"}
                     {player.discordId === discordId ? " · you" : ""}
-                  </div>
+                  </span>
                 </div>
-              </div>
+              </li>
             ))}
-            <p className="muted" style={{ marginTop: 16 }}>
-              {room?.status === "waiting"
-                ? "Waiting for a second player."
-                : room?.status === "finished"
-                  ? room.draw
-                    ? "Match finished in a draw."
-                    : "Match finished."
-                  : mySeat && room?.currentPlayer === mySeat
-                    ? "Your turn."
-                    : "Opponent's turn."}
-            </p>
-            <p className="muted">
-              Share this link: {window.location.origin}/dashboard/play/{code}
-            </p>
-            <Link className="text-link" to="/dashboard/leaderboard">
-              View leaderboard
-            </Link>
-          </section>
+          </ul>
+          <p>
+            {room?.status === "waiting"
+              ? "Waiting for a second player."
+              : room?.status === "finished"
+                ? room.draw
+                  ? "Match finished in a draw."
+                  : "Match finished."
+                : mySeat && room?.currentPlayer === mySeat
+                  ? "Your turn."
+                  : "Opponent's turn."}
+          </p>
+          <p>Share this room code: {code}</p>
         </div>
       )}
     </div>
