@@ -41,6 +41,15 @@ public class GameRecommendation {
     @Column(nullable = false)
     private int rating;
 
+    @Column(name = "image_url", length = 512)
+    private String imageUrl;
+
+    @Column(name = "source_url", length = 512)
+    private String sourceUrl;
+
+    @Column(name = "release_year")
+    private Integer releaseYear;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -67,6 +76,24 @@ public class GameRecommendation {
         this.playtime = playtime;
         this.rating = rating;
         this.createdAt = createdAt;
+    }
+
+    public void setLinks(String imageUrl, String sourceUrl, Integer releaseYear) {
+        this.imageUrl = imageUrl;
+        this.sourceUrl = sourceUrl;
+        this.releaseYear = releaseYear;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public String getSourceUrl() {
+        return sourceUrl;
+    }
+
+    public Integer getReleaseYear() {
+        return releaseYear;
     }
 
     public Long getId() {

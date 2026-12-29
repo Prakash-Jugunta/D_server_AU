@@ -53,7 +53,7 @@ public class GameRecommendationService {
         users.remember(author);
 
         String difficulty = normalizeDifficulty(request.difficulty());
-        GameRecommendation saved = gameRepo().save(new GameRecommendation(
+        GameRecommendation game = new GameRecommendation(
                 author.id(),
                 request.gameName().trim(),
                 request.platform().trim(),
@@ -63,7 +63,9 @@ public class GameRecommendationService {
                 request.playtime().trim(),
                 request.rating(),
                 Instant.now()
-        ));
+        );
+        game.setLinks(sanitizeHttps(request.imageUrl(), "Image URL"), sanitizeHttps(request.sourceUrl(), "Source URL"), sanitizeYear(request.year()));
+        GameRecommendation saved = gameRepo().save(game);
         return toView(saved);
     }
 
@@ -103,6 +105,9 @@ public class GameRecommendationService {
                 game.getDifficulty(),
                 game.getPlaytime(),
                 game.getRating(),
+                game.getImageUrl(),
+                game.getSourceUrl(),
+                game.getReleaseYear(),
                 game.getCreatedAt(),
                 authorView
         );
@@ -118,5 +123,35 @@ public class GameRecommendationService {
 
     private static String blankToEmpty(String value) {
         return value == null || value.isBlank() ? "" : value.trim();
+    }
+
+    private static String sanitizeHttps(String value, String label) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String trimmed = value.trim();
+        try {
+            java.net.URI uri = java.net.URI.create(trimmed);
+            String scheme = uri.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("https") || scheme.equalsIgnoreCase("http")) || uri.getHost() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + " must start with http or https.");
+            }
+            if (label.startsWith("Source") && !scheme.equalsIgnoreCase("https")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Source URL must be an https link.");
+            }
+            return trimmed;
+        } catch (IllegalArgumentException error) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + " is not valid.");
+        }
+    }
+
+    private static Integer sanitizeYear(Integer year) {
+        if (year == null) {
+            return null;
+        }
+        if (year < 1950 || year > 2100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Year is out of range.");
+        }
+        return year;
     }
 }

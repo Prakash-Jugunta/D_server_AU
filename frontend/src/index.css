@@ -35,8 +35,36 @@ a {
   font: inherit;
 }
 
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+a,
+label[for],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled),
+[role="button"]:hover,
+[role="tab"]:hover,
+[role="menuitem"]:hover,
+a:hover {
+  filter: brightness(1.08);
+}
+
 button:focus-visible,
-a:focus-visible {
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="menuitem"]:focus-visible,
+a:focus-visible,
+input[type="checkbox"]:focus-visible,
+label[for]:focus-visible {
   outline: 2px solid #b6a6ff;
   outline-offset: 4px;
 }

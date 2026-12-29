@@ -85,6 +85,7 @@ function DashBoard() {
 
   const dragStartY = useRef(0);
   const currentDragOffset = useRef(0);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Identify the logged-in member
   const isSilkypin = user?.id === SILKYPIN_DISCORD_ID;
@@ -121,6 +122,27 @@ function DashBoard() {
 
     loadProfile();
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function closeMenu(event: MouseEvent | KeyboardEvent) {
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") setMenuOpen(false);
+        return;
+      }
+      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", closeMenu);
+    document.addEventListener("keydown", closeMenu);
+    return () => {
+      document.removeEventListener("mousedown", closeMenu);
+      document.removeEventListener("keydown", closeMenu);
+    };
+  }, [menuOpen]);
 
   // Sign out of the Spring Security session
   const handleLogout = async () => {
@@ -285,7 +307,7 @@ function DashBoard() {
               Game
             </button>
 
-            <div className="dashboard-more">
+            <div className="dashboard-more" ref={moreMenuRef}>
               <button
                 type="button"
                 className="dashboard-more-button"
