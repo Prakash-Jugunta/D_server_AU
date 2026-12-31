@@ -16,7 +16,7 @@ function resolveWsUrl(wsUrl: string): string {
     return wsUrl;
   }
   if (window.location.hostname.endsWith("vercel.app")) {
-    return "wss://the-lobby-backend-sg.onrender.com/ws/snake";
+    return "wss://the-lobby-backend-pv9d.onrender.com/ws/snake";
   }
   const protocol = window.location.protocol === "https:" ? "wss" : "ws";
   return `${protocol}://${window.location.host}${wsUrl}`;
