@@ -25,6 +25,7 @@ import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
 import SnakeHub from "../components/games/SnakeHub";
+import GameErrorBoundary from "../components/games/GameErrorBoundary";
 
 const SILKYPIN_DISCORD_ID = "1474366921859399722";
 const TREE_DISCORD_ID = "1113772343207141406";
@@ -100,6 +101,16 @@ function DashBoard() {
   useEffect(() => {
     async function loadProfile() {
       try {
+        if (import.meta.env.DEV) {
+          const requested = new URLSearchParams(window.location.search).get("devRole");
+          if (requested) {
+            const role =
+              requested === "member" || requested === "tree" || requested === "vii" || requested === "jk"
+                ? requested
+                : "admin";
+            await devLogin(role);
+          }
+        }
         const data = await getCurrentUser();
         setUser(data);
       } catch (err) {
@@ -490,7 +501,9 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
             {activeSection === "game" && (
               <div className="greeting-content section-content game-content" key="game">
                 <div className="dashboard-game-panel">
-                  <SnakeHub avatarUrl={user?.avatarUrl ?? undefined} />
+                  <GameErrorBoundary>
+                    <SnakeHub avatarUrl={user?.avatarUrl ?? undefined} />
+                  </GameErrorBoundary>
                 </div>
               </div>
             )}

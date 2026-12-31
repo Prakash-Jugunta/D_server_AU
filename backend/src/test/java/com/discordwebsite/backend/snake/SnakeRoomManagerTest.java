@@ -9,6 +9,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,6 +55,10 @@ class SnakeRoomManagerTest {
         SnakeRoomManager.SnakeRoomView playing = manager.requireView(created.code());
         assertEquals("playing", playing.status());
         assertEquals(2, playing.players().stream().filter(player -> !Boolean.TRUE.equals(player.get("spectator"))).count());
+        assertNotNull(playing.state());
+        assertTrue(playing.state().get("snakes") instanceof java.util.List<?> snakes && snakes.size() == 2);
+        assertTrue(playing.state().get("feed") instanceof java.util.List<?>);
+        assertTrue(playing.state().get("foods") instanceof java.util.List<?>);
     }
 
     @Test

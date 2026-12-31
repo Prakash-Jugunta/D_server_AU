@@ -11,6 +11,18 @@ import "./MultiplayerSnake.css";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 
+function asArray<T>(value: T[] | undefined | null): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function isRoomView(value: unknown): value is SnakeRoomView {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const room = value as SnakeRoomView;
+  return typeof room.code === "string" && Array.isArray(room.players);
+}
+
 function resolveWsUrl(wsUrl: string): string {
   if (wsUrl.startsWith("ws")) {
     return wsUrl;
@@ -96,7 +108,7 @@ export default function MultiplayerSnake() {
         } catch {
           return;
         }
-        if ((payload.type === "room" || payload.type === "state") && payload.room) {
+        if ((payload.type === "room" || payload.type === "state") && isRoomView(payload.room)) {
           setRoom(payload.room);
           roomCodeRef.current = payload.room.code;
           setError(null);
@@ -206,10 +218,12 @@ export default function MultiplayerSnake() {
     return () => window.removeEventListener("keydown", onKey);
   }, [room?.status, send]);
 
-  const me = room?.players.find((player) => player.discordId === discordId);
+  const players = asArray(room?.players);
+  const me = players.find((player) => player.discordId === discordId);
   const isHost = room?.hostId === discordId;
+  const matchState = room?.state && Array.isArray(room.state.snakes) ? room.state : null;
   const playing = room?.status === "playing" || room?.status === "countdown";
-  const mySnake = room?.state?.snakes.find((snake) => snake.id === discordId);
+  const mySnake = matchState?.snakes.find((snake) => snake.id === discordId);
   const spectating = Boolean(me?.spectator || (playing && mySnake && !mySnake.alive));
 
   function turn(dir: Direction) {
@@ -293,13 +307,13 @@ export default function MultiplayerSnake() {
             {room.status === "countdown" ? ` · ${room.countdown}` : ""} · {room.mode === "TIMED" ? "Timed" : "Last standing"} · {room.speed}
           </p>
 
-          {playing && room.state ? (
+          {playing && matchState ? (
             <>
-              <MultiplayerSnakeBoard state={room.state} />
+              <MultiplayerSnakeBoard state={matchState} />
               {spectating && <p className="multi-snake__spectate">Spectating. You can play next round.</p>}
               <div className="multi-snake__hud">
                 <ol className="multi-snake__scoreboard">
-                  {[...room.state.snakes]
+                  {[...matchState.snakes]
                     .sort((a, b) => b.score - a.score)
                     .map((snake) => (
                       <li key={snake.id} style={{ borderColor: snake.color }}>
@@ -312,14 +326,14 @@ export default function MultiplayerSnake() {
                     ))}
                 </ol>
                 <ul className="multi-snake__feed">
-                  {room.state.feed
+                  {asArray(matchState.feed)
                     .slice()
                     .reverse()
                     .map((item, index) => (
                       <li key={`${item.tick}-${item.victimId}-${index}`}>
                         {item.killerName
                           ? `${item.killerName} cut off ${item.victimName}`
-                          : `${item.victimName} crashed (${item.reason.toLowerCase().replace("_", " ")})`}
+                          : `${item.victimName} crashed (${(item.reason ?? "crash").toLowerCase().replace("_", " ")})`}
                       </li>
                     ))}
                 </ul>
@@ -330,7 +344,7 @@ export default function MultiplayerSnake() {
               <div className="multi-snake__card">
                 <h3>Players</h3>
                 <ul className="multi-snake__players">
-                  {room.players.map((player) => (
+                  {players.map((player) => (
                     <li key={player.discordId}>
                       <span className="multi-snake__swatch" style={{ background: player.color }} />
                       <strong>{player.displayName}</strong>
@@ -377,10 +391,10 @@ export default function MultiplayerSnake() {
                     <h3>
                       {room.results.draw
                         ? "Draw"
-                        : `${room.results.rankings.find((row) => row.discordId === room.results?.winnerId)?.displayName ?? "Someone"} wins`}
+                        : `${asArray(room.results.rankings).find((row) => row.discordId === room.results?.winnerId)?.displayName ?? "Someone"} wins`}
                     </h3>
                     <ol>
-                      {room.results.rankings.map((row) => (
+                      {asArray(room.results.rankings).map((row) => (
                         <li key={row.discordId}>
                           #{row.placement} {row.displayName} · {row.score} pts · {row.kills} KO
                         </li>
