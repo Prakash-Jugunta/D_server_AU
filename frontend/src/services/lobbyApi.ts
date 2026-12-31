@@ -87,6 +87,107 @@ export interface PlaySession {
   discordId: string;
 }
 
+export interface SnakeLeaderboardRow {
+  rank: number;
+  discordId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  wins: number;
+  losses: number;
+  draws: number;
+  gamesPlayed: number;
+  score: number;
+  highScore: number;
+}
+
+export interface SnakePublicRoom {
+  code: string;
+  players: number;
+  maxPlayers: number;
+  mode: string;
+  speed: string;
+  host: string;
+}
+
+export interface SnakePlayerView {
+  discordId: string;
+  displayName: string;
+  avatarUrl: string;
+  color: string;
+  ready: boolean;
+  connected: boolean;
+  spectator: boolean;
+  host: boolean;
+}
+
+export interface SnakeActor {
+  id: string;
+  name: string;
+  alive: boolean;
+  dir: string;
+  score: number;
+  kills: number;
+  length: number;
+  protect: number;
+  color?: string;
+  avatarUrl?: string;
+  body: number[][];
+}
+
+export interface SnakeFood {
+  x: number;
+  y: number;
+  bonus: boolean;
+}
+
+export interface SnakeFeedItem {
+  victimId: string;
+  victimName: string;
+  killerId: string;
+  killerName: string;
+  reason: string;
+  tick: number;
+}
+
+export interface SnakeMatchState {
+  tick: number;
+  cols: number;
+  rows: number;
+  tickMs: number;
+  mode: string;
+  snakes: SnakeActor[];
+  foods: SnakeFood[];
+  feed: SnakeFeedItem[];
+  alive: number;
+}
+
+export interface SnakeRanking {
+  discordId: string;
+  displayName: string;
+  score: number;
+  kills: number;
+  length: number;
+  alive: boolean;
+  placement: number;
+}
+
+export interface SnakeRoomView {
+  code: string;
+  status: string;
+  hostId: string;
+  publicRoom: boolean;
+  mode: string;
+  speed: string;
+  countdown: number;
+  players: SnakePlayerView[];
+  state?: SnakeMatchState;
+  results?: {
+    winnerId: string;
+    draw: boolean;
+    rankings: SnakeRanking[];
+  };
+}
+
 export interface AdminStats {
   databaseReady: boolean;
   users: number;
@@ -214,6 +315,18 @@ export async function getRoom(code: string): Promise<RoomState> {
 
 export async function getLeaderboard(): Promise<LeaderboardRow[]> {
   return parse(await apiFetch("/api/play/leaderboard"));
+}
+
+export async function getSnakeSession(): Promise<PlaySession> {
+  return parse(await apiFetch("/api/snake/session"));
+}
+
+export async function listSnakeRooms(): Promise<SnakePublicRoom[]> {
+  return parse(await apiFetch("/api/snake/rooms"));
+}
+
+export async function getSnakeLeaderboard(): Promise<SnakeLeaderboardRow[]> {
+  return parse(await apiFetch("/api/snake/leaderboard"));
 }
 
 export async function getAdminStats(): Promise<AdminStats> {
