@@ -21,26 +21,36 @@ class MultiSnakeScene extends Phaser.Scene {
 
   create(): void {
     this.graphics = this.add.graphics();
+    if (this.current) {
+      this.ensureAvatars(this.current.state);
+    }
   }
 
   applyState(state: SnakeMatchState): void {
     this.previous = this.current;
     this.current = { state, receivedAt: performance.now() };
-    this.ensureAvatars(state);
+    if (this.graphics) {
+      this.ensureAvatars(state);
+    }
   }
 
   update(): void {
-    if (!this.current) {
+    if (!this.current || !this.graphics) {
       return;
     }
     const tickMs = this.current.state.tickMs || 120;
     const elapsed = performance.now() - this.current.receivedAt;
     const alpha = this.previous ? Math.min(1, elapsed / tickMs) : 1;
-    this.draw(this.previous?.state ?? this.current.state, this.current.state, alpha);
+    try {
+      this.draw(this.previous?.state ?? this.current.state, this.current.state, alpha);
+    } catch (error) {
+      console.error("Snake board draw failed", error);
+    }
   }
 
   private ensureAvatars(state: SnakeMatchState): void {
-    for (const snake of state.snakes) {
+    const snakes = Array.isArray(state.snakes) ? state.snakes : [];
+    for (const snake of snakes) {
       const url = snake.avatarUrl;
       if (!url || this.textures.exists(textureKey(snake.id)) || this.pendingAvatars.has(snake.id)) {
         continue;
@@ -62,8 +72,10 @@ class MultiSnakeScene extends Phaser.Scene {
   }
 
   private draw(from: SnakeMatchState, to: SnakeMatchState, alpha: number): void {
-    const cols = to.cols;
-    const rows = to.rows;
+    const cols = to.cols || 24;
+    const rows = to.rows || 18;
+    const snakes = Array.isArray(to.snakes) ? to.snakes : [];
+    const foods = Array.isArray(to.foods) ? to.foods : [];
     const width = this.scale.width;
     const height = this.scale.height;
     const cell = Math.min(width / cols, height / rows);
@@ -83,7 +95,7 @@ class MultiSnakeScene extends Phaser.Scene {
       this.graphics.lineBetween(ox, oy + y * cell, ox + boardW, oy + y * cell);
     }
 
-    for (const food of to.foods) {
+    for (const food of foods) {
       this.graphics.fillStyle(food.bonus ? 0xfbbf24 : 0xfb7185, 1);
       this.graphics.fillCircle(
         ox + food.x * cell + cell / 2,
@@ -93,11 +105,13 @@ class MultiSnakeScene extends Phaser.Scene {
     }
 
     const seen = new Set<string>();
-    for (const snake of to.snakes) {
+    for (const snake of snakes) {
       seen.add(snake.id);
-      const prev = from.snakes.find((item) => item.id === snake.id);
+      const prevSnakes = Array.isArray(from.snakes) ? from.snakes : [];
+      const prev = prevSnakes.find((item) => item.id === snake.id);
+      const body = Array.isArray(snake.body) ? snake.body : [];
       const color = parseColor(snake.color);
-      snake.body.forEach((segment, index) => {
+      body.forEach((segment, index) => {
         const fromSeg = prev?.body[index] ?? prev?.body[prev.body.length - 1] ?? segment;
         const x = lerp(fromSeg[0], segment[0], alpha);
         const y = lerp(fromSeg[1], segment[1], alpha);
@@ -112,7 +126,7 @@ class MultiSnakeScene extends Phaser.Scene {
           head.setTexture(textureKey(snake.id));
           head.setDisplaySize(cell - 2, cell - 2);
           head.setPosition(px + cell / 2, py + cell / 2);
-          head.setVisible(snake.alive || snake.body.length > 0);
+          head.setVisible(snake.alive || body.length > 0);
           head.setAlpha(snake.alive ? 1 : 0.35);
         } else {
           this.graphics.fillStyle(index === 0 ? lighten(color) : color, snake.alive ? 1 : 0.35);
@@ -120,7 +134,7 @@ class MultiSnakeScene extends Phaser.Scene {
         }
       });
 
-      const headCell = snake.body[0];
+      const headCell = body[0];
       if (headCell) {
         let label = this.labels.get(snake.id);
         if (!label) {
@@ -142,7 +156,7 @@ class MultiSnakeScene extends Phaser.Scene {
           ox + lerp(fromHead[0], headCell[0], alpha) * cell + cell / 2,
           oy + lerp(fromHead[1], headCell[1], alpha) * cell - 2
         );
-        label.setVisible(snake.body.length > 0);
+        label.setVisible(body.length > 0);
       }
     }
 
@@ -206,23 +220,32 @@ export default function MultiplayerSnakeBoard({ state }: { state: SnakeMatchStat
     }
     const scene = new MultiSnakeScene();
     sceneRef.current = scene;
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      width: 720,
-      height: 540,
-      parent: host,
-      backgroundColor: "#0b1424",
-      scene,
-      scale: {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
+    let game: Phaser.Game | null = null;
+    try {
+      game = new Phaser.Game({
+        type: Phaser.AUTO,
         width: 720,
         height: 540,
-      },
-    });
-    gameRef.current = game;
+        parent: host,
+        backgroundColor: "#0b1424",
+        scene,
+        scale: {
+          mode: Phaser.Scale.FIT,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+          width: 720,
+          height: 540,
+        },
+      });
+      gameRef.current = game;
+    } catch (error) {
+      console.error("Snake board failed to start", error);
+    }
     return () => {
-      game.destroy(true);
+      try {
+        game?.destroy(true);
+      } catch {
+        // Phaser can throw if the canvas was already torn down.
+      }
       gameRef.current = null;
       sceneRef.current = null;
     };
