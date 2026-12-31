@@ -7,6 +7,8 @@ import com.discordwebsite.backend.movie.MovieService;
 import com.discordwebsite.backend.play.GameRoom;
 import com.discordwebsite.backend.play.GameRoomService;
 import com.discordwebsite.backend.play.MatchHistoryRepository;
+import com.discordwebsite.backend.snake.SnakeMatchRepository;
+import com.discordwebsite.backend.snake.SnakeRoomService;
 import com.discordwebsite.backend.user.LobbyUser;
 import com.discordwebsite.backend.user.LobbyUserRepository;
 import org.springframework.beans.factory.ObjectProvider;
@@ -33,6 +35,8 @@ public class AdminController {
     private final ObjectProvider<GameRecommendationService> games;
     private final ObjectProvider<MatchHistoryRepository> matches;
     private final GameRoomService rooms;
+    private final SnakeRoomService snakeRooms;
+    private final ObjectProvider<SnakeMatchRepository> snakeMatches;
 
     public AdminController(
             AdminGuard adminGuard,
@@ -41,7 +45,9 @@ public class AdminController {
             ObjectProvider<MovieService> movies,
             ObjectProvider<GameRecommendationService> games,
             ObjectProvider<MatchHistoryRepository> matches,
-            GameRoomService rooms
+            GameRoomService rooms,
+            SnakeRoomService snakeRooms,
+            ObjectProvider<SnakeMatchRepository> snakeMatches
     ) {
         this.adminGuard = adminGuard;
         this.databaseAvailability = databaseAvailability;
@@ -50,6 +56,8 @@ public class AdminController {
         this.games = games;
         this.matches = matches;
         this.rooms = rooms;
+        this.snakeRooms = snakeRooms;
+        this.snakeMatches = snakeMatches;
     }
 
     @GetMapping("/stats")
@@ -59,14 +67,17 @@ public class AdminController {
         MovieService movieService = movies.getIfAvailable();
         GameRecommendationService gameService = games.getIfAvailable();
         MatchHistoryRepository matchRepository = matches.getIfAvailable();
+        SnakeMatchRepository snakeMatchRepository = snakeMatches.getIfAvailable();
+        long matchCount = (matchRepository == null ? 0 : matchRepository.count())
+                + (snakeMatchRepository == null ? 0 : snakeMatchRepository.count());
 
         return Map.of(
                 "databaseReady", databaseAvailability.isEnabled(),
                 "users", userRepository == null ? 0 : userRepository.count(),
                 "movies", movieService == null ? 0 : movieService.count(),
                 "games", gameService == null ? 0 : gameService.count(),
-                "matches", matchRepository == null ? 0 : matchRepository.count(),
-                "openRooms", rooms.list().size()
+                "matches", matchCount,
+                "openRooms", rooms.list().size() + snakeRooms.roomCount()
         );
     }
 
@@ -113,7 +124,14 @@ public class AdminController {
     @GetMapping("/rooms")
     public List<Map<String, Object>> listRooms() {
         adminGuard.requireAdmin();
-        return rooms.list().stream().map(rooms::snapshot).toList();
+        List<Map<String, Object>> open = new java.util.ArrayList<>();
+        for (GameRoom room : rooms.list()) {
+            Map<String, Object> snapshot = new java.util.LinkedHashMap<>(rooms.snapshot(room));
+            snapshot.put("game", "connect-four");
+            open.add(snapshot);
+        }
+        open.addAll(snakeRooms.listAll());
+        return open;
     }
 
     @DeleteMapping("/rooms/{code}")
@@ -121,6 +139,7 @@ public class AdminController {
     public void closeRoom(@PathVariable String code) {
         adminGuard.requireAdmin();
         rooms.close(code);
+        snakeRooms.close(code);
     }
 
     private Map<String, Object> userView(LobbyUser user) {
