@@ -1,3 +1,4 @@
+import { seasonal } from "../season";
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
@@ -253,17 +254,17 @@ function DashBoard() {
       </div>
 
       {/* Pine decorations */}
-      <div className="pine-decoration pine-left">🌲</div>
-      <div className="pine-decoration pine-right">🌲</div>
+      <div className="pine-decoration pine-left">{seasonal("🌲")}</div>
+      <div className="pine-decoration pine-right">{seasonal("🌲")}</div>
 
       {/* Christmas notification */}
       <button
         className="greeting-notification"
         onClick={openGreeting}
-        aria-label="Open your Christmas greeting"
+        aria-label={seasonal("Open your Christmas greeting")}
       >
         <Bell size={19} />
-        <span>You have a Christmas greeting!</span>
+        <span>{seasonal("You have a Christmas greeting!")}</span>
         <span className="notification-dot">1</span>
       </button>
 
@@ -346,10 +347,10 @@ function DashBoard() {
           <main className="dashboard-greeting" aria-live="polite">
             <div className="christmas-ornaments" aria-hidden="true">
               <span>✦</span>
-              <span>❄</span>
+              <span>{seasonal("❄")}</span>
               <span>✧</span>
               <span>✦</span>
-              <span>❄</span>
+              <span>{seasonal("❄")}</span>
               <span>✧</span>
             </div>
 
@@ -364,11 +365,11 @@ function DashBoard() {
                       : "Greetings!"}
                 </h1>
                 <p>Welcome to our little corner of the internet.</p>
-                <span className="greeting-decoration">❄</span>
+                <span className="greeting-decoration">{seasonal("❄")}</span>
                 <div className="greeting-christmas-message">
-                  <span>🎄</span>
-                  <span>May your days be merry and bright</span>
-                  <span>🎁</span>
+                  <span>{seasonal("🎄")}</span>
+                  <span>{seasonal("May your days be merry and bright")}</span>
+                  <span>{seasonal("🎁")}</span>
                 </div>
               </div>
             )}
@@ -561,14 +562,14 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               <p>Profile information unavailable.</p>
             )}
 
-            <div className="mini-christmas-tree">🎄</div>
+            <div className="mini-christmas-tree">{seasonal("🎄")}</div>
 
             <p className="christmas-message">
-              Wishing you a magical Christmas!
+              {seasonal("Wishing you a magical Christmas!")}
             </p>
 
             <div className="profile-decoration">
-              ✨ ❄ ✨
+              {seasonal("✨ ❄ ✨")}
             </div>
 
           </div>
@@ -664,15 +665,15 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               /* DEFAULT GREETING FOR EVERYONE ELSE */
               <>
                 <div className="modal-snow">
-                  ❄ ✦ ❄ ✧ ❄
+                  {seasonal("❄ ✦ ❄ ✧ ❄")}
                 </div>
 
                 <span className="modal-eyebrow">
-                  A LITTLE CHRISTMAS SURPRISE
+                  {seasonal("A LITTLE CHRISTMAS SURPRISE")}
                 </span>
 
                 <h2>
-                  You've got a greeting! 🎄
+                  {seasonal("You've got a greeting! 🎄")}
                 </h2>
 
                 {/* Envelope scene */}
@@ -720,7 +721,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                         <div className="letter-greeting">
 
                           <span className="letter-holiday">
-                            ❄ MERRY CHRISTMAS ❄
+                            {seasonal("❄ MERRY CHRISTMAS ❄")}
                           </span>
 
                           <h2>
@@ -731,7 +732,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                           </h2>
 
                           <p>
-                            May your Christmas be filled with
+                            {seasonal("May your Christmas be filled with")}
                             laughter, happiness and unforgettable
                             memories.
                           </p>
@@ -747,7 +748,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                           </div>
 
                           <span className="letter-tree">
-                            🎄
+                            {seasonal("🎄")}
                           </span>
 
                         </div>
@@ -788,18 +789,18 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                       className="envelope-open-button"
                       onClick={handleOpenCard}
                     >
-                      Open your Christmas letter ✨
+                      {seasonal("Open your Christmas letter ✨")}
                     </button>
                   ) : (
                     <p className="envelope-footer">
-                      A little Christmas magic, just for you. 🎁
+                      {seasonal("A little Christmas magic, just for you. 🎁")}
                     </p>
                   )}
 
                 </div>
 
                 <p className="modal-footer">
-                  Made with ❤️ and a little Christmas magic.
+                  {seasonal("Made with ❤️ and a little Christmas magic.")}
                 </p>
               </>
             )}

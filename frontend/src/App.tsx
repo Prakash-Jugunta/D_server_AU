@@ -1,3 +1,5 @@
+import { isNewYear, seasonal } from "./season";
+import { PartyPopper } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
@@ -486,7 +488,7 @@ function HomePage() {
 
             <div className="eyebrow">
               <Sparkles size={15} />
-              ANYTHING BUT AMONG US · DECEMBER 25 · CHRISTMAS EDITION
+              {seasonal("ANYTHING BUT AMONG US · DECEMBER 25 · CHRISTMAS EDITION")}
             </div>
 
             <h1>
@@ -515,7 +517,7 @@ function HomePage() {
                 </span>
 
                 <h2>
-                  Merry Christmas, <span>Player!</span> 🎄
+                  {seasonal("Merry Christmas,")} <span>Player!</span> {seasonal("🎄")}
                 </h2>
 
                 <p>
@@ -575,9 +577,9 @@ function HomePage() {
 
                 <div className="moon">☾</div>
 
-                <div className="tree">🎄</div>
+                <div className="tree">{seasonal("🎄")}</div>
 
-                <div className="gifts">🎁 🎁</div>
+                <div className="gifts">{isNewYear ? "🥂 🎉" : "🎁 🎁"}</div>
 
                 <div className="scene-ground" />
 
@@ -590,13 +592,13 @@ function HomePage() {
                     A SPECIAL DAY
                   </span>
 
-                  <h3>Christmas together</h3>
+                  <h3>{seasonal("Christmas together")}</h3>
 
-                  <p>December 25, 2026</p>
+                  <p>{seasonal("December 25, 2026")}</p>
                 </div>
 
                 <div className="season-icon">
-                  <Snowflake size={25} />
+                  {isNewYear ? <PartyPopper size={25} /> : <Snowflake size={25} />}
                 </div>
 
               </div>
@@ -1214,7 +1216,7 @@ function HomePage() {
             </button>
 
             <div className="modal-gift-icon">
-              🎄
+              {seasonal("🎄")}
             </div>
 
             <span className="section-kicker">
@@ -1222,7 +1224,7 @@ function HomePage() {
             </span>
 
             <h2 id="gift-title">
-              Merry Christmas, everyone!
+              {seasonal("Merry Christmas, everyone!")}
             </h2>
 
             <p>

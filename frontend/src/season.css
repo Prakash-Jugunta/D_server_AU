@@ -1,0 +1,170 @@
+/* Seasonal accents. Switch the theme in src/season.ts. */
+:root,
+html[data-season="newyear"] {
+  --season-gold: #f5c76b;
+  --season-champagne: #ffd98a;
+  --season-purple: #b8a7ff;
+  --season-glow: rgba(245, 199, 107, 0.45);
+}
+
+html[data-season="christmas"] {
+  --season-gold: #dbeaff;
+  --season-champagne: #f9dfac;
+  --season-purple: #b8a7ff;
+  --season-glow: rgba(200, 220, 255, 0.65);
+}
+
+html[data-season="newyear"] :is(.snowflake, .dashboard-snowflake) {
+  background: var(--season-gold);
+  box-shadow: 0 0 7px var(--season-glow);
+}
+
+html[data-season="newyear"] :is(.snowflake, .dashboard-snowflake):nth-child(3n) {
+  border-radius: 1px;
+  background: var(--season-champagne);
+  box-shadow: none;
+}
+
+html[data-season="newyear"] :is(.snowflake, .dashboard-snowflake):nth-child(4n) {
+  background: var(--season-purple);
+  box-shadow: 0 0 6px rgba(184, 167, 255, 0.45);
+}
+
+html[data-season="newyear"] .christmas-lights .light {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--season-gold);
+  box-shadow: 0 0 10px var(--season-glow);
+}
+html[data-season="newyear"] .christmas-lights .light-1 {
+  background: var(--season-purple);
+  box-shadow: 0 0 10px rgba(184, 167, 255, 0.65);
+}
+html[data-season="newyear"] .christmas-lights {
+  border-top-color: var(--season-glow);
+}
+
+html[data-season="newyear"] .pine-left,
+html[data-season="newyear"] .pine-right {
+  transform: none;
+  filter: drop-shadow(0 0 12px var(--season-glow));
+}
+html[data-season="newyear"] .mini-christmas-tree {
+  animation-name: newyear-float;
+  filter: drop-shadow(0 0 12px var(--season-glow));
+}
+@keyframes newyear-float {
+  50% { transform: translateY(-5px); }
+}
+
+html[data-season="newyear"] :is(
+  .eyebrow, .greeting-decoration, .christmas-ornaments span,
+  .greeting-christmas-message, .profile-decoration, .modal-snow,
+  .dashboard-nav button.active, .scene-star, .roxx-preview-snow,
+  .ru-window-snow, .tree-snow span
+) {
+  color: var(--season-gold);
+}
+html[data-season="newyear"] .christmas-message {
+  color: var(--season-champagne) !important;
+}
+html[data-season="newyear"] :is(.navbar, .dashboard-nav, .lobby-sidebar) {
+  border-color: rgba(245, 199, 107, 0.35);
+}
+html[data-season="newyear"] :is(.season-card, .christmas-gift-section, .brand-icon) {
+  border-color: rgba(245, 199, 107, 0.45);
+}
+
+html[data-season="newyear"] :is(.app-shell, .member-dashboard) {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(245, 199, 107, 0.10), transparent 35%),
+    radial-gradient(ellipse at 10% 55%, rgba(86, 74, 160, 0.20), transparent 40%),
+    #0b1020;
+}
+html[data-season="newyear"] .christmas-scene {
+  background:
+    radial-gradient(circle at 50% 100%, rgba(245, 199, 107, 0.15), transparent 50%),
+    linear-gradient(165deg, #302653, #10162f 65%, #211a40);
+}
+html[data-season="newyear"] .scene-ground {
+  background: linear-gradient(180deg, #514078, #292044);
+}
+
+html[data-season="newyear"] .tree-card {
+  background: linear-gradient(180deg, #10162f, #302653 65%, #15152f);
+}
+html[data-season="newyear"] .tree-forest {
+  border-color: rgba(245, 199, 107, 0.7);
+  background: linear-gradient(180deg, #393365, #755c99);
+}
+html[data-season="newyear"] .forest-ground {
+  background: #514078;
+}
+html[data-season="newyear"] .tree-present {
+  background: linear-gradient(145deg, #49366f, #292044);
+}
+html[data-season="newyear"] .tree-reaction {
+  border-color: var(--season-purple);
+  background: #49366f;
+}
+html[data-season="newyear"] .tree-game-badges span {
+  background: #302653dd;
+}
+html[data-season="newyear"] :is(.tree-header p, .tree-footer, .tree-present p) {
+  color: #e4dafa;
+}
+
+html[data-season="newyear"] .silky-village {
+  background: radial-gradient(circle at 50% 15%, #fff8d9 0 4%, transparent 5%),
+    linear-gradient(180deg, #e6ddfa, #f5e6ef 70%, #fff5dc);
+}
+html[data-season="newyear"] :is(.jk-card, .roxx-card, .ru-card, .silky-card, .vii-card, .tree-card) {
+  outline: 1px solid rgba(245, 199, 107, 0.55);
+  outline-offset: -1px;
+}
+
+/* Two occasional, subtle firework bursts behind the main content. */
+html[data-season="newyear"] :is(.snow-layer, .dashboard-snow)::before,
+html[data-season="newyear"] :is(.snow-layer, .dashboard-snow)::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: 12%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne), 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne), 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne), 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne);
+  animation: newyear-firework 10s ease-out 1s infinite;
+}
+html[data-season="newyear"] :is(.snow-layer, .dashboard-snow)::after {
+  top: 30%;
+  left: 86%;
+  animation-delay: 6s;
+}
+@keyframes newyear-firework {
+  0%, 60% { opacity: 0; box-shadow: 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne), 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne), 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne), 0 0 0 0 var(--season-purple), 0 0 0 0 var(--season-gold), 0 0 0 0 var(--season-champagne); }
+  63% { opacity: 0.75; }
+  82%, 100% { opacity: 0; box-shadow: 48px 0px 0 1px var(--season-purple), 42px 24px 0 1px var(--season-gold), 24px 42px 0 1px var(--season-champagne), 0px 48px 0 1px var(--season-purple), -24px 42px 0 1px var(--season-gold), -42px 24px 0 1px var(--season-champagne), -48px 0px 0 1px var(--season-purple), -42px -24px 0 1px var(--season-gold), -24px -42px 0 1px var(--season-champagne), 0px -48px 0 1px var(--season-purple), 24px -42px 0 1px var(--season-gold), 42px -24px 0 1px var(--season-champagne); }
+}
+
+html[data-season="newyear"] .dog-name {
+  color: #fff4dc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="newyear"] :is(.snow-layer, .dashboard-snow)::before,
+  html[data-season="newyear"] :is(.snow-layer, .dashboard-snow)::after {
+    display: none;
+    animation: none;
+  }
+  html[data-season="newyear"] :is(
+    .snowflake, .dashboard-snowflake, .christmas-lights .light,
+    .mini-christmas-tree, .tree, .christmas-ornaments span, .modal-snow,
+    .tree-snow span, .ru-window-snow, .silky-village-tree, .forest-tree,
+    .roxx-particle, .silky-floating
+  ) {
+    animation: none !important;
+  }
+}

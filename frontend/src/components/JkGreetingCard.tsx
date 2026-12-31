@@ -1,3 +1,4 @@
+import { seasonal } from "../season";
 
 import { useState } from "react";
 import "./JkGreetingCard.css";
@@ -30,7 +31,7 @@ export default function JkGreetingCard() {
 
       <div className="jk-content">
         <div className="jk-top-label">
-          🎄 CHRISTMAS GAMING SPECIAL 🎄
+          {seasonal("🎄 CHRISTMAS GAMING SPECIAL 🎄")}
         </div>
 
         <div className="jk-header">
@@ -124,7 +125,7 @@ export default function JkGreetingCard() {
         </div>
 
         <div className="jk-gift-section">
-          <h3>🎁 YOUR CHRISTMAS LOOT BOX</h3>
+          <h3>{seasonal("🎁 YOUR CHRISTMAS LOOT BOX")}</h3>
           {!giftOpened ? (
             <button
               className="jk-gift"
@@ -147,8 +148,8 @@ export default function JkGreetingCard() {
         </div>
 
         <div className="jk-final-message">
-          <div>🌈 🎄 💀 🎮 🎄 🌈</div>
-          <h2>MERRY CHRISTMAS, JK!</h2>
+          <div>{seasonal("🌈 🎄 💀 🎮 🎄 🌈")}</div>
+          <h2>{seasonal("MERRY CHRISTMAS, JK!")}</h2>
           <p>
             May your aim improve, your ping decrease,
             and your respawn count finally retire.
@@ -157,7 +158,7 @@ export default function JkGreetingCard() {
         </div>
 
         <div className="jk-footer">
-          THE LOBBY • CHRISTMAS 2026 • PLAYER #69
+          {seasonal("THE LOBBY • CHRISTMAS 2026 • PLAYER #69")}
         </div>
       </div>
     </div>

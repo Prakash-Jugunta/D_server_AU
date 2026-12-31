@@ -1,3 +1,5 @@
+import { isNewYear, seasonal } from "../season";
+import { PartyPopper } from "lucide-react";
 
 import { useState } from "react";
 import {
@@ -20,7 +22,7 @@ function RuGreetingCard() {
     <div className="ru-card">
       {/* Floating snow and sparkles */}
       <div className="ru-floating-decorations" aria-hidden="true">
-        {["❄", "✦", "✧", "❄", "♡", "✦", "❄", "✧"].map(
+        {[seasonal("❄"), "✦", "✧", seasonal("❄"), "♡", "✦", seasonal("❄"), "✧"].map(
           (symbol, index) => (
             <span
               key={index}
@@ -43,14 +45,14 @@ function RuGreetingCard() {
           </div>
 
           <div>
-            <strong>RU'S LITTLE WINTER NOOK</strong>
-            <span>A CHRISTMAS SURPRISE</span>
+            <strong>{seasonal("RU'S LITTLE WINTER NOOK")}</strong>
+            <span>{seasonal("A CHRISTMAS SURPRISE")}</span>
           </div>
         </div>
 
         <div className="ru-header-tag">
-          <Snowflake size={14} />
-          DECEMBER MAGIC
+          {isNewYear ? <PartyPopper size={14} /> : <Snowflake size={14} />}
+          {seasonal("DECEMBER MAGIC")}
         </div>
       </header>
 
@@ -67,7 +69,7 @@ function RuGreetingCard() {
         </h1>
 
         <p>
-          A quiet winter evening, a warm cup of coffee,
+          {seasonal("A quiet winter evening, a warm cup of coffee,")}
           and a little reminder that you're appreciated.
         </p>
       </section>
@@ -77,10 +79,10 @@ function RuGreetingCard() {
         <div className="ru-window">
           <div className="ru-window-moon">☾</div>
           <div className="ru-window-stars">✦　·　✧　·　✦</div>
-          <div className="ru-window-snow">❄　❄　❄　❄　❄</div>
+          <div className="ru-window-snow">{seasonal("❄　❄　❄　❄　❄")}</div>
 
           <div className="ru-window-caption">
-            A PEACEFUL CHRISTMAS NIGHT
+            {seasonal("A PEACEFUL CHRISTMAS NIGHT")}
           </div>
         </div>
 
@@ -131,7 +133,7 @@ function RuGreetingCard() {
           {/* Christmas tree */}
           <div className="ru-mini-tree">
             <span>⭐</span>
-            <span>🎄</span>
+            <span>{seasonal("🎄")}</span>
             <span>🎁</span>
           </div>
 
@@ -162,15 +164,15 @@ function RuGreetingCard() {
       {/* Personal greeting */}
       <section className="ru-greeting">
         <div className="ru-greeting-sparkles">
-          ✦　✧　❄　✧　✦
+          {seasonal("✦　✧　❄　✧　✦")}
         </div>
 
         <span className="ru-greeting-label">
-          WITH WARMTH THIS CHRISTMAS
+          {seasonal("WITH WARMTH THIS CHRISTMAS")}
         </span>
 
         <h2>
-          Merry Christmas,
+          {seasonal("Merry Christmas,")}
           <br />
           <span>RU!</span>
         </h2>
@@ -240,7 +242,7 @@ function RuGreetingCard() {
               <Gift size={29} />
             </div>
 
-            <span>ONE LAST CHRISTMAS SURPRISE</span>
+            <span>{seasonal("ONE LAST CHRISTMAS SURPRISE")}</span>
 
             <button onClick={() => setGiftOpened(true)}>
               Unwrap your gift 🎁
@@ -255,7 +257,7 @@ function RuGreetingCard() {
             <p>
               May the coming year bring you new adventures,
               beautiful memories, kind people, and countless
-              reasons to be happy. You deserve it all. 🎄
+              {seasonal("reasons to be happy. You deserve it all. 🎄")}
             </p>
           </div>
         )}
@@ -263,7 +265,7 @@ function RuGreetingCard() {
 
       <footer className="ru-footer">
         <span>MADE ESPECIALLY FOR RU</span>
-        <span>WITH ♡ AND CHRISTMAS MAGIC</span>
+        <span>{seasonal("WITH ♡ AND CHRISTMAS MAGIC")}</span>
       </footer>
     </div>
   );

@@ -1,3 +1,4 @@
+import { seasonal } from "../season";
 
 import { useState } from "react";
 import "./ViiGreetingCard.css";
@@ -28,8 +29,8 @@ export default function ViiGreetingCard() {
 
       {/* Header */}
       <header className="vii-header">
-        <span>✧ A LITTLE CHRISTMAS MAGIC ✧</span>
-        <h2>A Christmas in Your Era</h2>
+        <span>{seasonal("✧ A LITTLE CHRISTMAS MAGIC ✧")}</span>
+        <h2>{seasonal("A Christmas in Your Era")}</h2>
         <p>A little sparkle, a little magic, and lots of love.</p>
       </header>
 
@@ -59,13 +60,13 @@ export default function ViiGreetingCard() {
         </div>
 
         <div className="vii-stage-decor">
-          <span>🎄</span>
+          <span>{seasonal("🎄")}</span>
           <span>🎁</span>
           <span>🕯️</span>
         </div>
 
         <div className="vii-stage-ground">
-          ✧ ❄ ✧ ❄ ✧
+          {seasonal("✧ ❄ ✧ ❄ ✧")}
         </div>
       </section>
 
@@ -109,19 +110,19 @@ export default function ViiGreetingCard() {
           <>
             <div className="vii-gift-icon">🎁</div>
             <h3>A surprise for you, vii!</h3>
-            <p>Your Christmas surprise is waiting...</p>
+            <p>{seasonal("Your Christmas surprise is waiting...")}</p>
 
             <button onClick={() => setOpened(true)}>
-              Reveal your Christmas magic ✨
+              {seasonal("Reveal your Christmas magic ✨")}
             </button>
           </>
         ) : (
           <div className="vii-letter">
-            <span>✧ MERRY CHRISTMAS ✧</span>
+            <span>{seasonal("✧ MERRY CHRISTMAS ✧")}</span>
             <h3>Dear vii,</h3>
 
             <p>
-              May your Christmas sparkle with happiness,
+              {seasonal("May your Christmas sparkle with happiness,")}
               beautiful memories and unexpected little joys.
             </p>
 
@@ -135,14 +136,14 @@ export default function ViiGreetingCard() {
             </div>
 
             <div className="vii-letter-decoration">
-              ✨ ♡ 🎄 ♡ ✨
+              {seasonal("✨ ♡ 🎄 ♡ ✨")}
             </div>
           </div>
         )}
       </section>
 
       <footer className="vii-footer">
-        Made with starlight, friendship and Christmas magic 💜
+        {seasonal("Made with starlight, friendship and Christmas magic 💜")}
       </footer>
 
     </div>

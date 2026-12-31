@@ -1,3 +1,4 @@
+import { seasonal } from "../season";
 
 import { useState } from "react";
 import {
@@ -54,14 +55,14 @@ function RoxxGreetingCard() {
 
         <div className="roxx-status">
           <span className="roxx-status-dot" />
-          CHRISTMAS SPECIAL
+          {seasonal("CHRISTMAS SPECIAL")}
         </div>
       </header>
 
       {/* Main title */}
       <section className="roxx-intro">
         <span className="roxx-eyebrow">
-          ✦ A SPECIAL CHRISTMAS PRODUCTION ✦
+          {seasonal("✦ A SPECIAL CHRISTMAS PRODUCTION ✦")}
         </span>
 
         <h1>
@@ -100,14 +101,14 @@ function RoxxGreetingCard() {
             </span>
 
             <h2>
-              WINTER
+              {seasonal("WINTER")}
               <br />
               <span>REMASTERED</span>
             </h2>
 
             <div className="roxx-preview-line" />
 
-            <p>THE CHRISTMAS EDITION</p>
+            <p>{seasonal("THE CHRISTMAS EDITION")}</p>
           </div>
 
           <div className="roxx-preview-corner top-left">REC</div>
@@ -116,7 +117,7 @@ function RoxxGreetingCard() {
           </div>
 
           <div className="roxx-preview-snow">
-            ❄　✦　❄　✧　❄
+            {seasonal("❄　✦　❄　✧　❄")}
           </div>
         </div>
 
@@ -162,7 +163,7 @@ function RoxxGreetingCard() {
             <span className="roxx-track-label">V1</span>
             <div className="roxx-clip roxx-clip-one">
               <Film size={13} />
-              WINTER_SCENE
+              {seasonal("WINTER_SCENE")}
             </div>
             <div className="roxx-clip roxx-clip-two">
               <Sparkles size={13} />
@@ -183,7 +184,7 @@ function RoxxGreetingCard() {
           <div className="roxx-track">
             <span className="roxx-track-label">A1</span>
             <div className="roxx-audio-clip">
-              ♫ CHRISTMAS_SOUNDTRACK
+              {seasonal("♫ CHRISTMAS_SOUNDTRACK")}
             </div>
           </div>
 
@@ -241,7 +242,7 @@ function RoxxGreetingCard() {
         </span>
 
         <h2>
-          Merry Christmas,
+          {seasonal("Merry Christmas,")}
           <br />
           <span>Roxx!</span>
         </h2>
@@ -302,7 +303,7 @@ function RoxxGreetingCard() {
 
       <footer className="roxx-footer">
         <span>END OF TIMELINE</span>
-        <span>🎄 MADE WITH LOVE</span>
+        <span>{seasonal("🎄 MADE WITH LOVE")}</span>
       </footer>
 
     </div>

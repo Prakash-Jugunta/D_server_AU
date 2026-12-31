@@ -1,11 +1,12 @@
+import { seasonal } from "../season";
 
 import { useState } from "react";
 import "./TreeGreetingCard.css";
 
 const dogs = [
   { id: 1, name: "Buddy", emoji: "🐶", message: "Buddy wants to play fetch! 🦴" },
-  { id: 2, name: "Cookie", emoji: "🐕", message: "Cookie wishes you Merry Christmas! 🎄" },
-  { id: 3, name: "Max", emoji: "🐩", message: "Max found a Christmas bone! 🦴" },
+  { id: 2, name: "Cookie", emoji: "🐕", message: seasonal("Cookie wishes you Merry Christmas! 🎄") },
+  { id: 3, name: "Max", emoji: "🐩", message: seasonal("Max found a Christmas bone! 🦴") },
 ];
 
 export default function TreeGreetingCard() {
@@ -25,23 +26,23 @@ export default function TreeGreetingCard() {
               animationDelay: `${(i % 8) * 0.7}s`,
             }}
           >
-            ❄
+            {seasonal("❄")}
           </span>
         ))}
       </div>
 
       {/* Heading */}
       <header className="tree-header">
-        <span>🎮 CHRISTMAS ADVENTURE 🎮</span>
-        <h2>Welcome to the Winter Forest!</h2>
-        <p>A little Christmas quest awaits you...</p>
+        <span>{seasonal("🎮 CHRISTMAS ADVENTURE 🎮")}</span>
+        <h2>{seasonal("Welcome to the Winter Forest!")}</h2>
+        <p>{seasonal("A little Christmas quest awaits you...")}</p>
       </header>
 
       {/* Forest */}
       <div className="tree-forest">
-        <span className="forest-tree tree-one">🎄</span>
-        <span className="forest-tree tree-two">🌲</span>
-        <span className="forest-tree tree-three">🎄</span>
+        <span className="forest-tree tree-one">{seasonal("🎄")}</span>
+        <span className="forest-tree tree-two">{seasonal("🌲")}</span>
+        <span className="forest-tree tree-three">{seasonal("🎄")}</span>
 
         <div className="tree-game-badges">
           <span>⭐ +100 XP</span>
@@ -88,7 +89,7 @@ export default function TreeGreetingCard() {
           <>
             <div className="present-emoji">🎁</div>
             <h3>A mystery gift has appeared!</h3>
-            <p>Complete your Christmas quest to unlock it.</p>
+            <p>{seasonal("Complete your Christmas quest to unlock it.")}</p>
             <button onClick={() => setOpened(true)}>
               OPEN YOUR GIFT 🎮
             </button>
@@ -96,10 +97,10 @@ export default function TreeGreetingCard() {
         ) : (
           <div className="tree-letter">
             <span>✨ QUEST COMPLETED ✨</span>
-            <h3>Merry Christmas, tree!</h3>
+            <h3>{seasonal("Merry Christmas, tree!")}</h3>
 
             <p>
-              Hope your Christmas is filled with happiness,
+              {seasonal("Hope your Christmas is filled with happiness,")}
               laughter, awesome adventures and unforgettable
               memories.
             </p>
@@ -110,18 +111,18 @@ export default function TreeGreetingCard() {
             </p>
 
             <div className="tree-signature">
-              Your community wishes you a Merry Christmas! ❤️
+              {seasonal("Your community wishes you a Merry Christmas! ❤️")}
             </div>
 
             <div className="tree-reward">
-              🏆 CHRISTMAS LEGEND UNLOCKED
+              {seasonal("🏆 CHRISTMAS LEGEND UNLOCKED")}
             </div>
           </div>
         )}
       </div>
 
       <footer className="tree-footer">
-        🌲 Made with trees, dogs and Christmas magic 🐾
+        {seasonal("🌲 Made with trees, dogs and Christmas magic 🐾")}
       </footer>
     </div>
   );
