@@ -13,11 +13,15 @@ import java.util.Map;
 public class CurrentUserService {
 
     public DiscordIdentity requireIdentity() {
+        return from(requirePrincipal());
+    }
+
+    public OAuth2User requirePrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof OAuth2User oauth2User)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in with Discord to continue.");
         }
-        return from(oauth2User);
+        return oauth2User;
     }
 
     public DiscordIdentity from(OAuth2User oauth2User) {

@@ -6,7 +6,7 @@ Community dashboard for the **Anything but Among Us** Discord server.
 - Backend: Spring Boot on Render (`https://the-lobby-backend-pv9d.onrender.com`)
 - Auth: existing Discord OAuth2 login. Only members of the configured guild can sign in.
 
-This upgrade adds a redesigned member dashboard, PostgreSQL persistence, live Connect Four, movie and game recommendations, and an owner-only admin portal.
+This upgrade adds a redesigned member dashboard, PostgreSQL persistence, live Connect Four, movie and game recommendations, and an admin portal.
 
 ## Why PostgreSQL
 
@@ -58,7 +58,7 @@ Open `http://localhost:5173`.
 | `DISCORD_CLIENT_SECRET` | yes | Existing Discord OAuth client secret |
 | `DISCORD_REDIRECT_URI` | yes | Existing OAuth callback, typically `https://d-server-au.vercel.app/login/oauth2/code/discord` |
 | `DATABASE_URL` | yes for new features | Render Postgres URL (`postgres://...` or `jdbc:postgresql://...`). If this is missing, the site still boots; Discord login and server stats keep working, and community APIs return HTTP 503 with a clear message |
-| `ADMIN_DISCORD_IDS` | yes while the bot is disabled | Comma-separated Discord user IDs, for example `1165706196729221301,863071631961620500`. Spaces around commas are ignored. If this is empty, admin access fails closed |
+| `ADMIN_DISCORD_IDS` | no | Extra Discord admin IDs, separated by commas. The two lobby admins are configured separately in `app.lobby-admin-ids`. |
 | `REALTIME_PUBLIC_URL` | yes for production multiplayer | Public backend origin used by the browser WebSocket, e.g. `wss://the-lobby-backend-pv9d.onrender.com` |
 | `REALTIME_TOKEN_SECRET` | optional | HMAC secret for short-lived game tokens. Defaults to the Discord client secret |
 | `APP_DEV_LOGIN` | no | Leave unset or `false` in production |
@@ -82,7 +82,7 @@ Optional: if you later add a `VITE_` variable, rebuild the frontend after settin
 
 1. Create a Render PostgreSQL instance and copy its **Internal Database URL** into the backend service as `DATABASE_URL`.
 2. Set `REALTIME_PUBLIC_URL=wss://the-lobby-backend-pv9d.onrender.com` on Render.
-3. Set `ADMIN_DISCORD_IDS` as a comma-separated list of Discord user IDs, for example `1165706196729221301,863071631961620500`. This is required while the bot is disabled.
+3. Optionally set `ADMIN_DISCORD_IDS` to grant additional Discord accounts admin access.
 4. Leave `DISCORD_BOT_ENABLED` unset or `false`. The backend will start without connecting to Discord.
 5. Keep the existing Discord redirect URL. No new Discord OAuth scopes are required (`identify` and `guilds` are enough).
 6. Optionally set `FRONTEND_URL=https://d-server-au.vercel.app` on Render. Failed Discord logins now redirect to that site's `/access-denied` page instead of localhost.
@@ -119,7 +119,9 @@ To turn it off, unset `ID_LOGIN_ENABLED` or set it to `false`, then redeploy the
 
 ## Admin access
 
-Every `/api/admin/**` route checks the logged-in Discord ID on the server. While the bot is disabled, access is granted only when that ID is listed in `ADMIN_DISCORD_IDS`. Use a comma-separated list such as `1165706196729221301,863071631961620500`; spaces around each ID are trimmed. If the env var is empty, nobody is treated as admin.
+Sign in through Discord and select **Admin** or open `/dashboard/admin`. The backend checks the authenticated account on every `/api/admin/**` route. Temporary ID-only sessions cannot use the admin portal.
+
+The default lobby admins are `1165706196729221301` and `863071631961620500`. Change `app.lobby-admin-ids` in `application.properties` or override it with `APP_LOBBYADMINIDS` to replace this list. The backend also accepts additional IDs from `ADMIN_DISCORD_IDS`. Restart the backend after changes.
 
 Hiding the Admin link in the UI is not the security boundary.
 

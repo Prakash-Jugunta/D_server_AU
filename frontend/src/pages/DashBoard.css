@@ -1557,6 +1557,14 @@
   }
 }
 
+.dashboard-nav .dashboard-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--season-champagne);
+  border-color: rgba(245, 199, 107, 0.32);
+}
+
 .dashboard-more {
   position: relative;
   margin-left: 4px;

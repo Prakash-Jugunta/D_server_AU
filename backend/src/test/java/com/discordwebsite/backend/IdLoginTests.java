@@ -42,7 +42,10 @@ class IdLoginTests {
         MockHttpSession session = (MockHttpSession) login.getRequest().getSession();
         mockMvc.perform(get("/api/user/me").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("1165706196729221301"));
+                .andExpect(jsonPath("$.id").value("1165706196729221301"))
+                .andExpect(jsonPath("$.admin").value(false));
+        mockMvc.perform(get("/api/admin/stats").session(session))
+                .andExpect(status().isForbidden());
     }
 
     @Test

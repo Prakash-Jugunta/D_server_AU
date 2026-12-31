@@ -1,8 +1,11 @@
-import { seasonal } from "../season";
+import NewYearScene from "../components/NewYearScene";
+import NewYearGreeting from "../components/NewYearGreeting";
+import { isNewYear, seasonal } from "../season";
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { ArrowLeft, Bell, ChevronRight, LogOut, MoreVertical, X } from "lucide-react";
+import { ArrowLeft, Bell, ChevronRight, LogOut, MoreVertical, Shield, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import "./DashBoard.css";
 import MoviesPage from "./MoviesPage";
 import GameRecsPage from "./GameRecsPage";
@@ -41,8 +44,7 @@ type DashboardSection =
   | "movies"
   | "games"
   | "play"
-  | "leaderboard"
-  | "admin";
+  | "leaderboard";
 
 function readHandoffSection(): DashboardSection {
   const stored = sessionStorage.getItem("lobby-dashboard-section");
@@ -51,8 +53,7 @@ function readHandoffSection(): DashboardSection {
     stored === "movies" ||
     stored === "games" ||
     stored === "play" ||
-    stored === "leaderboard" ||
-    stored === "admin"
+    stored === "leaderboard"
   ) {
     return stored;
   }
@@ -67,11 +68,17 @@ const snowflakes = Array.from({ length: 55 }, (_, i) => ({
   size: `${3 + (i % 4)}px`,
 }));
 
-function DashBoard() {
+function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<DashboardSection>(readHandoffSection);
+  const navigate = useNavigate();
+  const [section, setSection] = useState<DashboardSection>(readHandoffSection);
+  const activeSection = adminRoute ? "admin" : section;
+  function setActiveSection(next: DashboardSection) {
+    setSection(next);
+    if (adminRoute) navigate("/dashboard");
+  }
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedCommunityNotification, setSelectedCommunityNotification] = useState<"notification-1" | "notification-2" | null>(null);
@@ -308,6 +315,18 @@ function DashBoard() {
               Game
             </button>
 
+            {user?.admin && (
+              <button
+                type="button"
+                className={adminRoute ? "dashboard-admin active" : "dashboard-admin"}
+                aria-current={adminRoute ? "page" : undefined}
+                onClick={() => navigate("/dashboard/admin")}
+              >
+                <Shield size={16} aria-hidden="true" />
+                Admin
+              </button>
+            )}
+
             <div className="dashboard-more" ref={moreMenuRef}>
               <button
                 type="button"
@@ -324,9 +343,6 @@ function DashBoard() {
                   <button type="button" role="menuitem" onClick={() => { setActiveSection("games"); setMenuOpen(false); }}>Game recommendations</button>
                   <button type="button" role="menuitem" onClick={() => { setActiveSection("play"); setMenuOpen(false); }}>Connect Four</button>
                   <button type="button" role="menuitem" onClick={() => { setActiveSection("leaderboard"); setMenuOpen(false); }}>Leaderboard</button>
-                  {user?.admin && (
-                    <button type="button" role="menuitem" onClick={() => { setActiveSection("admin"); setMenuOpen(false); }}>Admin</button>
-                  )}
                 </div>
               )}
             </div>
@@ -365,12 +381,16 @@ function DashBoard() {
                       : "Greetings!"}
                 </h1>
                 <p>Welcome to our little corner of the internet.</p>
-                <span className="greeting-decoration">{seasonal("❄")}</span>
-                <div className="greeting-christmas-message">
-                  <span>{seasonal("🎄")}</span>
-                  <span>{seasonal("May your days be merry and bright")}</span>
-                  <span>{seasonal("🎁")}</span>
-                </div>
+                {isNewYear ? <NewYearScene /> : (
+                  <>
+                    <span className="greeting-decoration">❄</span>
+                    <div className="greeting-christmas-message">
+                      <span>🎄</span>
+                      <span>May your days be merry and bright</span>
+                      <span>🎁</span>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -504,9 +524,15 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               </div>
             )}
 
-            {activeSection === "admin" && user?.admin && (
+            {adminRoute && (
               <div className="greeting-content section-content" key="admin">
-                <AdminPage />
+                {user?.admin ? <AdminPage /> : (
+                  <>
+                    <h1>Admin portal</h1>
+                    <p>{loading ? "Checking admin access…" : error ||
+                      "This Discord account doesn’t have admin access. Select Home to return to the lobby."}</p>
+                  </>
+                )}
               </div>
             )}
           </main>
@@ -562,7 +588,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               <p>Profile information unavailable.</p>
             )}
 
-            <div className="mini-christmas-tree">{seasonal("🎄")}</div>
+            {!isNewYear && <div className="mini-christmas-tree">🎄</div>}
 
             <p className="christmas-message">
               {seasonal("Wishing you a magical Christmas!")}
@@ -594,10 +620,18 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
       </div>
 
       {/* =====================================
-          CHRISTMAS GREETING POPUP
+          SEASONAL GREETING POPUP
       ===================================== */}
 
-      {greetingOpen && (
+      {greetingOpen && isNewYear && (
+        <NewYearGreeting
+          member={isSilkypin ? "silkypin" : isTree ? "tree" : isVii ? "vii"
+            : isRoxx ? "roxx" : isRu ? "ru" : isJk ? "jk" : "everyone"}
+          name={user?.globalName || user?.username || "Friend"}
+          onClose={closeGreeting}
+        />
+      )}
+      {greetingOpen && !isNewYear && (
         <div
           className="greeting-overlay"
           onClick={closeGreeting}

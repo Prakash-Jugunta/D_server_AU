@@ -21,13 +21,13 @@ public class AdminGuard {
     }
 
     public DiscordIdentity requireAdmin() {
-        DiscordIdentity identity = currentUserService.requireIdentity();
-        if (!adminAccessService.isAdmin(identity.id())) {
+        var principal = currentUserService.requirePrincipal();
+        if (!adminAccessService.isAdminPrincipal(principal)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Only the Discord server owner can use the admin portal."
+                    "Sign in with an authorized Discord admin account to use the admin portal."
             );
         }
-        return identity;
+        return currentUserService.from(principal);
     }
 }
