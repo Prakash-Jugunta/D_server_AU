@@ -1,0 +1,60 @@
+/* Full-screen welcome animation and the pulse played by the profile avatar. */
+.portrait-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(12, 12, 32, 0.95);
+  cursor: pointer;
+}
+
+.portrait-reveal-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-reveal-skip {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border: 1px solid rgba(184, 167, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(12, 12, 32, 0.65);
+  color: rgba(245, 232, 207, 0.85);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.portrait-reveal-skip:focus-visible {
+  outline: 2px solid #f5c76b;
+  outline-offset: 3px;
+}
+
+.discord-avatar.portrait-reveal-pulse {
+  animation: portrait-reveal-pulse 0.85s ease-out;
+}
+
+@keyframes portrait-reveal-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(245, 199, 107, 0);
+  }
+  35% {
+    transform: scale(1.12);
+    box-shadow: 0 0 32px 8px rgba(245, 199, 107, 0.75), 0 0 60px 12px rgba(184, 167, 255, 0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 25px rgba(139, 117, 255, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discord-avatar.portrait-reveal-pulse {
+    animation: none;
+  }
+}

@@ -29,6 +29,7 @@ import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
 import SnakeHub from "../components/games/SnakeHub";
+import PortraitReveal from "../components/portraitReveal/PortraitReveal";
 
 const SILKYPIN_DISCORD_ID = "1474366921859399722";
 const TREE_DISCORD_ID = "1113772343207141406";
@@ -858,6 +859,8 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           </div>
         </div>
       )}
+
+      {user && <PortraitReveal userId={user.id} avatarUrl={user.avatarUrl} />}
 
     </div>
   );
