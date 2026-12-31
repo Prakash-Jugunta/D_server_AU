@@ -1,3 +1,5 @@
+import { isNewYear, seasonal } from "./season";
+import NewYearScene from "./components/NewYearScene";
 
 import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
@@ -486,7 +488,7 @@ function HomePage() {
 
             <div className="eyebrow">
               <Sparkles size={15} />
-              ANYTHING BUT AMONG US · DECEMBER 25 · CHRISTMAS EDITION
+              {isNewYear ? "JANUARY 1, 2027 · NEW YEAR EDITION" : "ANYTHING BUT AMONG US · DECEMBER 25 · CHRISTMAS EDITION"}
             </div>
 
             <h1>
@@ -515,11 +517,11 @@ function HomePage() {
                 </span>
 
                 <h2>
-                  Merry Christmas, <span>Player!</span> 🎄
+                  {isNewYear ? "Happy New Year," : "Merry Christmas,"} <span>Player!</span> {!isNewYear && "🎄"}
                 </h2>
 
                 <p>
-                  Your story with the squad continues here.
+                  {isNewYear ? "Here’s to more late nights and one more round." : "Your story with the squad continues here."}
                 </p>
               </div>
 
@@ -553,8 +555,7 @@ function HomePage() {
 
           </div>
 
-          {/* CHRISTMAS ILLUSTRATION */}
-
+          {isNewYear ? <NewYearScene /> : (
           <div className="hero-art">
 
             <div className="glow-orb" />
@@ -575,7 +576,7 @@ function HomePage() {
 
                 <div className="moon">☾</div>
 
-                <div className="tree">🎄</div>
+                <div className="tree">{seasonal("🎄")}</div>
 
                 <div className="gifts">🎁 🎁</div>
 
@@ -590,9 +591,9 @@ function HomePage() {
                     A SPECIAL DAY
                   </span>
 
-                  <h3>Christmas together</h3>
+                  <h3>{seasonal("Christmas together")}</h3>
 
-                  <p>December 25, 2026</p>
+                  <p>{seasonal("December 25, 2026")}</p>
                 </div>
 
                 <div className="season-icon">
@@ -615,6 +616,7 @@ function HomePage() {
 
           </div>
 
+          )}
         </section>
 
         {/* SERVER OVERVIEW */}
@@ -1214,7 +1216,7 @@ function HomePage() {
             </button>
 
             <div className="modal-gift-icon">
-              🎄
+              {isNewYear ? <Sparkles size={48} /> : "🎄"}
             </div>
 
             <span className="section-kicker">
@@ -1222,7 +1224,7 @@ function HomePage() {
             </span>
 
             <h2 id="gift-title">
-              Merry Christmas, everyone!
+              {seasonal("Merry Christmas, everyone!")}
             </h2>
 
             <p>
@@ -1289,7 +1291,7 @@ function App() {
         <Route path="/dashboard/play" element={<RedirectToDashboard section="play" />} />
         <Route path="/dashboard/play/:code" element={<RedirectPlayRoom />} />
         <Route path="/dashboard/leaderboard" element={<RedirectToDashboard section="leaderboard" />} />
-        <Route path="/dashboard/admin" element={<RedirectToDashboard section="admin" />} />
+        <Route path="/dashboard/admin" element={<DashBoard adminRoute />} />
       </Routes>
       <Analytics />
     </>

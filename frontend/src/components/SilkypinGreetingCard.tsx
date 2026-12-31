@@ -1,10 +1,11 @@
+import { seasonal } from "../season";
 
 import { useState } from "react";
 import "./SilkypinGreetingCard.css";
 
 const kittens = [
   { id: 1, name: "Mochi", emoji: "🐱", message: "Mochi sends you tiny hugs! 💗" },
-  { id: 2, name: "Mimi", emoji: "🐈", message: "Mimi caught a snowflake! ❄️" },
+  { id: 2, name: "Mimi", emoji: "🐈", message: seasonal("Mimi caught a snowflake! ❄️") },
   { id: 3, name: "Snowy", emoji: "🐱", message: "Snowy wants to play with you! 🧶" },
 ];
 
@@ -26,7 +27,7 @@ export default function SilkypinGreetingCard() {
               animationDelay: `${(i % 7) * 0.8}s`,
             }}
           >
-            {i % 3 === 0 ? "♡" : i % 3 === 1 ? "❄" : "✧"}
+            {i % 3 === 0 ? "♡" : i % 3 === 1 ? seasonal("❄") : "✧"}
           </span>
         ))}
       </div>
@@ -34,13 +35,13 @@ export default function SilkypinGreetingCard() {
       {/* Heading */}
       <header className="silky-heading">
         <span className="silky-eyebrow">
-          ✧ A LITTLE CHRISTMAS MEOWGIC ✧
+          {seasonal("✧ A LITTLE CHRISTMAS MEOWGIC ✧")}
         </span>
 
-        <h2>A Purr-fect Christmas!</h2>
+        <h2>{seasonal("A Purr-fect Christmas!")}</h2>
 
         <p>
-          A magical little winter wonderland, made just for you.
+          {seasonal("A magical little winter wonderland, made just for you.")}
         </p>
 
         <div className="silky-stars">✦　♡　✦　♡　✦</div>
@@ -64,8 +65,8 @@ export default function SilkypinGreetingCard() {
           <small>♡</small>
         </div>
 
-        <div className="silky-village-tree tree-left">🎄</div>
-        <div className="silky-village-tree tree-right">🎄</div>
+        <div className="silky-village-tree tree-left">{seasonal("🎄")}</div>
+        <div className="silky-village-tree tree-right">{seasonal("🎄")}</div>
 
         {/* Kittens */}
         <div className="silky-kitten-family">
@@ -89,7 +90,7 @@ export default function SilkypinGreetingCard() {
         <div className="silky-ground">
           <span>🐾</span>
           <span>🎁</span>
-          <span>❄️</span>
+          <span>{seasonal("❄️")}</span>
           <span>🧶</span>
           <span>🐾</span>
         </div>
@@ -122,19 +123,19 @@ export default function SilkypinGreetingCard() {
                 </p>
 
                 <button onClick={() => setOpened(true)}>
-                  Open your Christmas letter 💌
+                  {seasonal("Open your Christmas letter 💌")}
                 </button>
               </div>
             ) : (
               <div className="silky-letter-content">
                 <span className="silky-letter-holiday">
-                  ✧ MERRY CHRISTMAS ✧
+                  {seasonal("✧ MERRY CHRISTMAS ✧")}
                 </span>
 
                 <h3>Dear silkypin,</h3>
 
                 <p>
-                  May your Christmas be filled with happiness,
+                  {seasonal("May your Christmas be filled with happiness,")}
                   warm moments, little surprises and countless
                   reasons to smile.
                 </p>
@@ -142,11 +143,11 @@ export default function SilkypinGreetingCard() {
                 <p>
                   The little kitten family has a special message:
                   you deserve all the love, joy and magic this
-                  season can bring!
+                  {seasonal("season can bring!")}
                 </p>
 
                 <div className="silky-letter-signature">
-                  With love, your little Christmas corner ♡
+                  {seasonal("With love, your little Christmas corner ♡")}
                 </div>
 
                 <div className="silky-letter-kittens">
@@ -164,7 +165,7 @@ export default function SilkypinGreetingCard() {
       </section>
 
       <footer className="silky-footer">
-        Made with love, snowflakes and tiny paws 🐾
+        {seasonal("Made with love, snowflakes and tiny paws 🐾")}
       </footer>
 
     </div>

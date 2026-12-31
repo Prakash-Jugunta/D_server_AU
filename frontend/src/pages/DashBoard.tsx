@@ -1,7 +1,11 @@
+import NewYearScene from "../components/NewYearScene";
+import NewYearGreeting from "../components/NewYearGreeting";
+import { isNewYear, seasonal } from "../season";
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { ArrowLeft, Bell, ChevronRight, LogOut, MoreVertical, X } from "lucide-react";
+import { ArrowLeft, Bell, ChevronRight, LogOut, MoreVertical, Shield, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import "./DashBoard.css";
 import MoviesPage from "./MoviesPage";
 import GameRecsPage from "./GameRecsPage";
@@ -41,8 +45,7 @@ type DashboardSection =
   | "movies"
   | "games"
   | "play"
-  | "leaderboard"
-  | "admin";
+  | "leaderboard";
 
 function readHandoffSection(): DashboardSection {
   const stored = sessionStorage.getItem("lobby-dashboard-section");
@@ -51,8 +54,7 @@ function readHandoffSection(): DashboardSection {
     stored === "movies" ||
     stored === "games" ||
     stored === "play" ||
-    stored === "leaderboard" ||
-    stored === "admin"
+    stored === "leaderboard"
   ) {
     return stored;
   }
@@ -67,11 +69,17 @@ const snowflakes = Array.from({ length: 55 }, (_, i) => ({
   size: `${3 + (i % 4)}px`,
 }));
 
-function DashBoard() {
+function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<DashboardSection>(readHandoffSection);
+  const navigate = useNavigate();
+  const [section, setSection] = useState<DashboardSection>(readHandoffSection);
+  const activeSection = adminRoute ? "admin" : section;
+  function setActiveSection(next: DashboardSection) {
+    setSection(next);
+    if (adminRoute) navigate("/dashboard");
+  }
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedCommunityNotification, setSelectedCommunityNotification] = useState<"notification-1" | "notification-2" | null>(null);
@@ -269,17 +277,17 @@ function DashBoard() {
       </div>
 
       {/* Pine decorations */}
-      <div className="pine-decoration pine-left">🌲</div>
-      <div className="pine-decoration pine-right">🌲</div>
+      <div className="pine-decoration pine-left">{seasonal("🌲")}</div>
+      <div className="pine-decoration pine-right">{seasonal("🌲")}</div>
 
       {/* Christmas notification */}
       <button
         className="greeting-notification"
         onClick={openGreeting}
-        aria-label="Open your Christmas greeting"
+        aria-label={seasonal("Open your Christmas greeting")}
       >
         <Bell size={19} />
-        <span>You have a Christmas greeting!</span>
+        <span>{seasonal("You have a Christmas greeting!")}</span>
         <span className="notification-dot">1</span>
       </button>
 
@@ -323,6 +331,18 @@ function DashBoard() {
               Game
             </button>
 
+            {user?.admin && (
+              <button
+                type="button"
+                className={adminRoute ? "dashboard-admin active" : "dashboard-admin"}
+                aria-current={adminRoute ? "page" : undefined}
+                onClick={() => navigate("/dashboard/admin")}
+              >
+                <Shield size={16} aria-hidden="true" />
+                Admin
+              </button>
+            )}
+
             <div className="dashboard-more" ref={moreMenuRef}>
               <button
                 type="button"
@@ -339,9 +359,6 @@ function DashBoard() {
                   <button type="button" role="menuitem" onClick={() => { setActiveSection("games"); setMenuOpen(false); }}>Game recommendations</button>
                   <button type="button" role="menuitem" onClick={() => { setActiveSection("play"); setMenuOpen(false); }}>Connect Four</button>
                   <button type="button" role="menuitem" onClick={() => { setActiveSection("leaderboard"); setMenuOpen(false); }}>Leaderboard</button>
-                  {user?.admin && (
-                    <button type="button" role="menuitem" onClick={() => { setActiveSection("admin"); setMenuOpen(false); }}>Admin</button>
-                  )}
                 </div>
               )}
             </div>
@@ -362,10 +379,10 @@ function DashBoard() {
           <main className="dashboard-greeting" aria-live="polite">
             <div className="christmas-ornaments" aria-hidden="true">
               <span>✦</span>
-              <span>❄</span>
+              <span>{seasonal("❄")}</span>
               <span>✧</span>
               <span>✦</span>
-              <span>❄</span>
+              <span>{seasonal("❄")}</span>
               <span>✧</span>
             </div>
 
@@ -380,12 +397,16 @@ function DashBoard() {
                       : "Greetings!"}
                 </h1>
                 <p>Welcome to our little corner of the internet.</p>
-                <span className="greeting-decoration">❄</span>
-                <div className="greeting-christmas-message">
-                  <span>🎄</span>
-                  <span>May your days be merry and bright</span>
-                  <span>🎁</span>
-                </div>
+                {isNewYear ? <NewYearScene /> : (
+                  <>
+                    <span className="greeting-decoration">❄</span>
+                    <div className="greeting-christmas-message">
+                      <span>🎄</span>
+                      <span>May your days be merry and bright</span>
+                      <span>🎁</span>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -519,9 +540,15 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               </div>
             )}
 
-            {activeSection === "admin" && user?.admin && (
+            {adminRoute && (
               <div className="greeting-content section-content" key="admin">
-                <AdminPage />
+                {user?.admin ? <AdminPage /> : (
+                  <>
+                    <h1>Admin portal</h1>
+                    <p>{loading ? "Checking admin access…" : error ||
+                      "This Discord account doesn’t have admin access. Select Home to return to the lobby."}</p>
+                  </>
+                )}
               </div>
             )}
           </main>
@@ -577,14 +604,14 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               <p>Profile information unavailable.</p>
             )}
 
-            <div className="mini-christmas-tree">🎄</div>
+            {!isNewYear && <div className="mini-christmas-tree">🎄</div>}
 
             <p className="christmas-message">
-              Wishing you a magical Christmas!
+              {seasonal("Wishing you a magical Christmas!")}
             </p>
 
             <div className="profile-decoration">
-              ✨ ❄ ✨
+              {seasonal("✨ ❄ ✨")}
             </div>
 
           </div>
@@ -609,10 +636,18 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
       </div>
 
       {/* =====================================
-          CHRISTMAS GREETING POPUP
+          SEASONAL GREETING POPUP
       ===================================== */}
 
-      {greetingOpen && (
+      {greetingOpen && isNewYear && (
+        <NewYearGreeting
+          member={isSilkypin ? "silkypin" : isTree ? "tree" : isVii ? "vii"
+            : isRoxx ? "roxx" : isRu ? "ru" : isJk ? "jk" : "everyone"}
+          name={user?.globalName || user?.username || "Friend"}
+          onClose={closeGreeting}
+        />
+      )}
+      {greetingOpen && !isNewYear && (
         <div
           className="greeting-overlay"
           onClick={closeGreeting}
@@ -680,15 +715,15 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
               /* DEFAULT GREETING FOR EVERYONE ELSE */
               <>
                 <div className="modal-snow">
-                  ❄ ✦ ❄ ✧ ❄
+                  {seasonal("❄ ✦ ❄ ✧ ❄")}
                 </div>
 
                 <span className="modal-eyebrow">
-                  A LITTLE CHRISTMAS SURPRISE
+                  {seasonal("A LITTLE CHRISTMAS SURPRISE")}
                 </span>
 
                 <h2>
-                  You've got a greeting! 🎄
+                  {seasonal("You've got a greeting! 🎄")}
                 </h2>
 
                 {/* Envelope scene */}
@@ -736,7 +771,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                         <div className="letter-greeting">
 
                           <span className="letter-holiday">
-                            ❄ MERRY CHRISTMAS ❄
+                            {seasonal("❄ MERRY CHRISTMAS ❄")}
                           </span>
 
                           <h2>
@@ -747,7 +782,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                           </h2>
 
                           <p>
-                            May your Christmas be filled with
+                            {seasonal("May your Christmas be filled with")}
                             laughter, happiness and unforgettable
                             memories.
                           </p>
@@ -763,7 +798,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                           </div>
 
                           <span className="letter-tree">
-                            🎄
+                            {seasonal("🎄")}
                           </span>
 
                         </div>
@@ -804,18 +839,18 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
                       className="envelope-open-button"
                       onClick={handleOpenCard}
                     >
-                      Open your Christmas letter ✨
+                      {seasonal("Open your Christmas letter ✨")}
                     </button>
                   ) : (
                     <p className="envelope-footer">
-                      A little Christmas magic, just for you. 🎁
+                      {seasonal("A little Christmas magic, just for you. 🎁")}
                     </p>
                   )}
 
                 </div>
 
                 <p className="modal-footer">
-                  Made with ❤️ and a little Christmas magic.
+                  {seasonal("Made with ❤️ and a little Christmas magic.")}
                 </p>
               </>
             )}

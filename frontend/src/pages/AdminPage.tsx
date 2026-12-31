@@ -65,7 +65,7 @@ export default function AdminPage() {
 
   return (
     <div className="dashboard-feature">
-      <span className="dashboard-eyebrow">✦ SERVER OWNER ONLY ✦</span>
+      <span className="dashboard-eyebrow">✦ SERVER ADMINS ONLY ✦</span>
       <h1>Admin</h1>
       {error && <p className="dashboard-feature-error">{error}</p>}
       {stats && (

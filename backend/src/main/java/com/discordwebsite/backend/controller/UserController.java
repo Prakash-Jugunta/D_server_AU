@@ -55,7 +55,7 @@ public class UserController {
                 identity.globalName(),
                 identity.avatarUrl(),
                 identity.email(),
-                adminAccessService.isAdmin(identity.id()),
+                adminAccessService.isAdminPrincipal(oauth2User),
                 databaseAvailability.isEnabled()
         );
     }
