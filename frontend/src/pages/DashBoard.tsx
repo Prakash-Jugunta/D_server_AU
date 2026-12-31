@@ -28,6 +28,9 @@ import ViiGreetingCard from "../components/ViiGreetingCard";
 import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
+import LeaderGreetingCard from "../components/LeaderGreetingCard";
+import QueenGreetingCard from "../components/QueenGreetingCard";
+import { unlockLeaderAudio } from "../components/leaderGreetingAudio";
 import SnakeHub from "../components/games/SnakeHub";
 import PortraitReveal from "../components/portraitReveal/PortraitReveal";
 
@@ -37,6 +40,19 @@ const VII_DISCORD_ID = "839900141900922911";
 const ROXX_DISCORD_ID = "1495085350710939670";
 const RU_DISCORD_ID = "1387064264552087673";
 const JK_DISCORD_ID = "863071631961620500";
+const LEADER_DISCORD_ID = "1165706196729221301";
+const QUEEN_DISCORD_ID = "1523702523305656370";
+const LEADER_NAME = "Prakash";
+const QUEEN_NAME = "Mikasa";
+
+const DEV_GREET_TARGETS = ["leader", "queen", "silkypin", "tree", "vii", "roxx", "ru", "jk"] as const;
+type DevGreetTarget = (typeof DEV_GREET_TARGETS)[number];
+
+function readDevGreet(): DevGreetTarget | null {
+  if (!import.meta.env.DEV) return null;
+  const value = new URLSearchParams(window.location.search).get("greet");
+  return DEV_GREET_TARGETS.find((target) => target === value) ?? null;
+}
 
 type DashboardSection =
   | "home"
@@ -97,13 +113,16 @@ function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
   const currentDragOffset = useRef(0);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
 
-  // Identify the logged-in member
-  const isSilkypin = user?.id === SILKYPIN_DISCORD_ID;
-  const isTree = user?.id === TREE_DISCORD_ID;
-  const isVii = user?.id === VII_DISCORD_ID;
-  const isRoxx = user?.id === ROXX_DISCORD_ID;
-  const isRu = user?.id === RU_DISCORD_ID;
-  const isJk = user?.id === JK_DISCORD_ID;
+  // Identify the logged-in member. DEV ?greet= overrides the greeting only.
+  const devGreet = readDevGreet();
+  const isLeader = devGreet ? devGreet === "leader" : user?.id === LEADER_DISCORD_ID;
+  const isQueen = devGreet ? devGreet === "queen" : user?.id === QUEEN_DISCORD_ID;
+  const isSilkypin = devGreet ? devGreet === "silkypin" : user?.id === SILKYPIN_DISCORD_ID;
+  const isTree = devGreet ? devGreet === "tree" : user?.id === TREE_DISCORD_ID;
+  const isVii = devGreet ? devGreet === "vii" : user?.id === VII_DISCORD_ID;
+  const isRoxx = devGreet ? devGreet === "roxx" : user?.id === ROXX_DISCORD_ID;
+  const isRu = devGreet ? devGreet === "ru" : user?.id === RU_DISCORD_ID;
+  const isJk = devGreet ? devGreet === "jk" : user?.id === JK_DISCORD_ID;
 
   // Load Discord profile
   useEffect(() => {
@@ -188,6 +207,15 @@ function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
 
   // Open greeting popup
   const openGreeting = () => {
+    if (isLeader || isQueen) unlockLeaderAudio();
+    if (isLeader) {
+      queueMicrotask(() => {
+        const video = document.querySelector<HTMLVideoElement>("video.leader-video");
+        if (!video) return;
+        video.muted = true;
+        void video.play().catch(() => undefined);
+      });
+    }
     setGreetingOpen(true);
     setCardOpened(false);
     setDragOffset(0);
@@ -640,7 +668,19 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           SEASONAL GREETING POPUP
       ===================================== */}
 
-      {greetingOpen && isNewYear && (
+      {greetingOpen && isLeader && (
+        <LeaderGreetingCard
+          name={LEADER_NAME}
+          onClose={closeGreeting}
+        />
+      )}
+      {greetingOpen && !isLeader && isQueen && (
+        <QueenGreetingCard
+          name={QUEEN_NAME}
+          onClose={closeGreeting}
+        />
+      )}
+      {greetingOpen && !isLeader && !isQueen && isNewYear && (
         <NewYearGreeting
           member={isSilkypin ? "silkypin" : isTree ? "tree" : isVii ? "vii"
             : isRoxx ? "roxx" : isRu ? "ru" : isJk ? "jk" : "everyone"}
@@ -648,7 +688,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           onClose={closeGreeting}
         />
       )}
-      {greetingOpen && !isNewYear && (
+      {greetingOpen && !isLeader && !isQueen && !isNewYear && (
         <div
           className="greeting-overlay"
           onClick={closeGreeting}
