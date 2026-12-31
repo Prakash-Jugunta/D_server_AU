@@ -201,7 +201,15 @@ function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
 
   // Open greeting popup
   const openGreeting = () => {
-    if (isLeader) unlockLeaderAudio();
+    if (isLeader) {
+      unlockLeaderAudio();
+      queueMicrotask(() => {
+        const video = document.querySelector<HTMLVideoElement>("video.leader-video");
+        if (!video) return;
+        video.muted = true;
+        void video.play().catch(() => undefined);
+      });
+    }
     setGreetingOpen(true);
     setCardOpened(false);
     setDragOffset(0);

@@ -1,54 +1,57 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Volume2, VolumeX, X } from "lucide-react";
 import { seasonal } from "../season";
-import LeaderClimbScene, { CREW } from "./LeaderClimbScene";
-import { ErenPortrait, LightPortrait, TanjiroPortrait } from "./LeaderAnimePortraits";
+import climbVideo from "../assets/leader/leader-climb.mp4";
+import climbPoster from "../assets/leader/leader-climb-poster.jpg";
+import tanjiroPortrait from "../assets/leader/tanjiro.jpg";
+import erenPortrait from "../assets/leader/eren.jpg";
+import lightPortrait from "../assets/leader/light.jpg";
 import { getLeaderAudio, unlockLeaderAudio } from "./leaderGreetingAudio";
 import "./LeaderGreetingCard.css";
 
-type Phase = "intro" | "climb" | "summit" | "pull" | "finale" | "buttons" | "character";
+type Phase = "cinematic" | "poster" | "buttons" | "character";
 type AnimeId = "tanjiro" | "eren" | "light";
+
+const CREW = ["silkypin", "tree", "vii", "roxx", "ru", "jk"] as const;
 
 const ANIMES: {
   id: AnimeId;
   title: string;
   character: string;
-  Portrait: typeof TanjiroPortrait;
+  portrait: string;
   line: string;
 }[] = [
   {
     id: "tanjiro",
     title: "Demon Slayer",
     character: "Tanjiro Kamado",
-    Portrait: TanjiroPortrait,
+    portrait: tanjiroPortrait,
     line: "You climbed first, then turned around for everyone else. That kindness is real strength. Keep leading this crew the way you always have — they will follow you into any dawn.",
   },
   {
     id: "eren",
     title: "Attack on Titan",
     character: "Eren Yeager",
-    Portrait: ErenPortrait,
+    portrait: erenPortrait,
     line: "You didn't wait for someone else to open the path. You took the wall, planted the flag, and pulled your friends up after you. Keep moving forward. The Lobby is counting on its leader.",
   },
   {
     id: "light",
     title: "Death Note",
     character: "Light Yagami",
-    Portrait: LightPortrait,
+    portrait: lightPortrait,
     line: "A founder sees three moves ahead and still leaves a seat for the people who believed first. Write the next chapter with that same clarity. Your crew already chose you.",
   },
 ];
 
-const TIMING = {
-  intro: 1400,
-  climb: 5800,
-  summit: 1400,
-  pullEach: 780,
-  finale: 1600,
-};
-
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function crewCountAt(time: number) {
+  if (time < 10.5) return 0;
+  if (time >= 16.5) return CREW.length;
+  return Math.min(CREW.length, Math.floor((time - 10.5) / 1) + 1);
 }
 
 export default function LeaderGreetingCard({
@@ -59,21 +62,51 @@ export default function LeaderGreetingCard({
   onClose: () => void;
 }) {
   const reduced = useMemo(() => prefersReducedMotion(), []);
-  const [phase, setPhase] = useState<Phase>(reduced ? "finale" : "intro");
-  const [climbT, setClimbT] = useState(reduced ? 1 : 0);
-  const [bannerUp, setBannerUp] = useState(reduced);
-  const [pulled, setPulled] = useState(reduced ? CREW.length : 0);
-  const [pulling, setPulling] = useState<number | null>(null);
-  const [pullT, setPullT] = useState(0);
+  const [phase, setPhase] = useState<Phase>(reduced ? "poster" : "cinematic");
+  const [time, setTime] = useState(0);
   const [muted, setMuted] = useState(false);
   const [anime, setAnime] = useState<AnimeId | null>(null);
+  const [needsPlay, setNeedsPlay] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const audio = useRef(getLeaderAudio());
-  const scrapeTimer = useRef<number | null>(null);
-  const skippedRef = useRef(false);
+  const finishedRef = useRef(false);
 
   const showButtons = phase === "buttons" || phase === "character";
   const selected = ANIMES.find((item) => item.id === anime) ?? null;
+  const crewShown = crewCountAt(time);
+  const showCaption = !reduced && phase === "cinematic" && time >= 0.5 && time < 9.2;
+  const showTitle = reduced || phase === "poster" || (phase === "cinematic" && time >= 17.5);
+
+  const finishCinematic = () => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    const video = videoRef.current;
+    if (video) {
+      video.pause();
+    }
+    setPhase("poster");
+    window.setTimeout(() => setPhase("buttons"), reduced ? 2200 : 900);
+  };
+
+  const playVideo = async () => {
+    const video = videoRef.current;
+    if (!video || reduced) return;
+    video.muted = true;
+    try {
+      await video.play();
+      setNeedsPlay(false);
+      await audio.current.unlock();
+      audio.current.startScore();
+    } catch {
+      setNeedsPlay(true);
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (reduced) return;
+    void playVideo();
+  }, [reduced]);
 
   useEffect(() => {
     audio.current = getLeaderAudio();
@@ -96,104 +129,28 @@ export default function LeaderGreetingCard({
   }, [anime, onClose]);
 
   useEffect(() => {
-    if (reduced) {
-      const id = window.setTimeout(() => setPhase("buttons"), 1800);
-      return () => window.clearTimeout(id);
-    }
-
-    let cancelled = false;
-    const stopped = () => cancelled || skippedRef.current;
-    const timers: number[] = [];
-    const wait = (ms: number) =>
-      new Promise<void>((resolve) => {
-        timers.push(window.setTimeout(resolve, ms));
-      });
-
-    const run = async () => {
-      await audio.current.unlock();
-      if (stopped()) return;
-      audio.current.startWind();
-
-      await wait(TIMING.intro);
-      if (stopped()) return;
-      setPhase("climb");
-
-      const climbStart = performance.now();
-      scrapeTimer.current = window.setInterval(() => {
-        audio.current.climbScrape();
-      }, 420);
-
-      await new Promise<void>((resolve) => {
-        const tick = (now: number) => {
-          if (stopped()) {
-            resolve();
-            return;
-          }
-          const t = Math.min(1, (now - climbStart) / TIMING.climb);
-          setClimbT(t);
-          if (t < 1) requestAnimationFrame(tick);
-          else resolve();
-        };
-        requestAnimationFrame(tick);
-      });
-      if (scrapeTimer.current) window.clearInterval(scrapeTimer.current);
-      if (stopped()) return;
-
-      setPhase("summit");
-      setBannerUp(true);
-      audio.current.fanfare();
-      await wait(TIMING.summit);
-      if (stopped()) return;
-
-      setPhase("pull");
-      for (let i = 0; i < CREW.length; i += 1) {
-        if (stopped()) return;
-        setPulling(i);
-        audio.current.pullWhoosh();
-        const pullStart = performance.now();
-        await new Promise<void>((resolve) => {
-          const tick = (now: number) => {
-            if (stopped()) {
-              resolve();
-              return;
-            }
-            const t = Math.min(1, (now - pullStart) / (TIMING.pullEach - 80));
-            setPullT(t);
-            if (t < 1) requestAnimationFrame(tick);
-            else resolve();
-          };
-          requestAnimationFrame(tick);
-        });
-        setPulled(i + 1);
-        setPulling(null);
-        setPullT(0);
-        await wait(80);
-      }
-      if (stopped()) return;
-
-      setPhase("finale");
-      audio.current.fanfare();
-      await wait(TIMING.finale);
-      if (stopped()) return;
-      setPhase("buttons");
-    };
-
-    void run();
-    return () => {
-      cancelled = true;
-      timers.forEach((id) => window.clearTimeout(id));
-      if (scrapeTimer.current) window.clearInterval(scrapeTimer.current);
-    };
+    if (!reduced) return;
+    const id = window.setTimeout(() => setPhase("buttons"), 2800);
+    return () => window.clearTimeout(id);
   }, [reduced]);
 
+  useEffect(() => {
+    if (phase !== "cinematic") return;
+    let frame = 0;
+    const tick = () => {
+      const video = videoRef.current;
+      if (video) {
+        setTime(video.currentTime);
+        audio.current.syncTo(video.currentTime);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [phase]);
+
   const skip = () => {
-    skippedRef.current = true;
-    if (scrapeTimer.current) window.clearInterval(scrapeTimer.current);
-    setClimbT(1);
-    setBannerUp(true);
-    setPulled(CREW.length);
-    setPulling(null);
-    setPhase("buttons");
+    finishCinematic();
   };
 
   const toggleMute = async () => {
@@ -225,8 +182,7 @@ export default function LeaderGreetingCard({
         aria-modal="true"
         aria-labelledby="leader-title"
         data-leader-phase={phase}
-        data-leader-climb={climbT.toFixed(2)}
-        data-leader-pulled={pulled}
+        data-leader-time={time.toFixed(2)}
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="leader-title" className="leader-sr-only">
@@ -242,7 +198,7 @@ export default function LeaderGreetingCard({
           >
             {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
           </button>
-          {!showButtons && (
+          {!showButtons && phase === "cinematic" && (
             <button type="button" className="leader-skip" onClick={skip}>
               Skip
             </button>
@@ -260,40 +216,53 @@ export default function LeaderGreetingCard({
 
         {!showButtons && (
           <div className={`leader-cinematic phase-${phase}`}>
-            <LeaderClimbScene
-              name={name}
-              climbT={climbT}
-              bannerUp={bannerUp}
-              pulled={pulled}
-              pulling={pulling}
-              pullT={pullT}
-              finale={phase === "finale" || reduced}
-              reducedMotion={reduced}
-            />
-            <div className="leader-letterbox leader-letterbox-top" />
-            <div className="leader-letterbox leader-letterbox-bottom" />
-            {(phase === "intro" || reduced) && (
+            {phase === "cinematic" ? (
+              <video
+                ref={videoRef}
+                className="leader-video"
+                src={climbVideo}
+                poster={climbPoster}
+                playsInline
+                muted
+                preload="auto"
+                onEnded={finishCinematic}
+              />
+            ) : (
+              <img className="leader-video" src={climbPoster} alt="The founder and crew standing on the summit at sunrise" />
+            )}
+            <div className="leader-vignette" aria-hidden="true" />
+
+            {showCaption && (
+              <p className="leader-caption">He climbs first, so no one is left below.</p>
+            )}
+
+            {crewShown > 0 && time < 17.5 && phase === "cinematic" && (
+              <ol className="leader-crew" aria-label="Crew pulled to the summit">
+                {CREW.slice(0, crewShown).map((member) => (
+                  <li key={member}>{member}</li>
+                ))}
+              </ol>
+            )}
+
+            {showTitle && (
               <div className="leader-titlecard">
                 <span className="leader-kicker">The Founder</span>
                 <p className="leader-display-title">Leader of The Lobby</p>
-                <p>{name}</p>
+                <p className="leader-title-name">{name}</p>
+                <p className="leader-title-line">brought every one of us to the top</p>
               </div>
             )}
-            {phase === "finale" && (
-              <div className="leader-finale-banner">
-                <span className="leader-kicker">The Founder</span>
-                <strong>Leader of The Lobby</strong>
-                <span>{name} brought everyone to the top.</span>
-              </div>
+
+            {needsPlay && (
+              <button type="button" className="leader-play" onClick={() => void playVideo()}>
+                Play the climb
+              </button>
             )}
-            {phase === "climb" && (
-              <p className="leader-caption">He climbs first, so no one is left below.</p>
-            )}
-            {phase === "summit" && (
-              <p className="leader-caption">The summit is his. The banner goes up.</p>
-            )}
-            {phase === "pull" && pulling !== null && (
-              <p className="leader-caption">Pulling {CREW[pulling].label} to the top.</p>
+
+            {reduced && phase === "poster" && (
+              <button type="button" className="leader-play" onClick={() => setPhase("buttons")}>
+                Continue
+              </button>
             )}
           </div>
         )}
@@ -307,14 +276,14 @@ export default function LeaderGreetingCard({
               Three allies from the stories you love have a word for their leader.
             </p>
             <div className="leader-anime-grid">
-              {ANIMES.map(({ id, title, character, Portrait }) => (
+              {ANIMES.map(({ id, title, character, portrait }) => (
                 <button
                   key={id}
                   type="button"
                   className={`leader-anime-btn anime-${id}`}
                   onClick={() => void openAnime(id)}
                 >
-                  <Portrait className="leader-anime-art" />
+                  <img className="leader-anime-art" src={portrait} alt="" />
                   <strong>{character}</strong>
                   <span>{title}</span>
                 </button>
@@ -325,8 +294,22 @@ export default function LeaderGreetingCard({
 
         {selected && (
           <div className={`leader-character anime-${selected.id}`} role="dialog" aria-labelledby="leader-character-name">
-            <div className={`leader-fx fx-${selected.id}`} aria-hidden="true" />
-            <selected.Portrait className="leader-character-art" />
+            <div className={`leader-fx fx-${selected.id}`} aria-hidden="true">
+              {selected.id === "tanjiro" && <span className="fx-ripple" />}
+              {selected.id === "eren" && <span className="fx-dash" />}
+              {selected.id === "light" && (
+                <>
+                  <span className="fx-page page-a" />
+                  <span className="fx-page page-b" />
+                  <span className="fx-page page-c" />
+                </>
+              )}
+            </div>
+            <img
+              className="leader-character-art"
+              src={selected.portrait}
+              alt={`Portrait of ${selected.character}`}
+            />
             <div className="leader-speech">
               <h3 id="leader-character-name">{selected.character}</h3>
               <p>{selected.line}</p>
@@ -336,7 +319,6 @@ export default function LeaderGreetingCard({
             </button>
           </div>
         )}
-
       </div>
     </div>
   );
