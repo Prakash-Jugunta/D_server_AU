@@ -125,24 +125,46 @@ export default function PlayPage() {
       {error && <p className="dashboard-feature-error">{error}</p>}
 
       {!code ? (
-        <div className="dashboard-feature-split">
-          <div>
-            <p>Create a room and share the code.</p>
-            <button type="button" onClick={() => void handleCreate()}>
-              Create room
-            </button>
+        <div className="connect-lobby">
+          <div className="connect-lobby-choices">
+            <section className="connect-lobby-card">
+              <h2>Start a new game</h2>
+              <p>Create a room and share the code with a friend.</p>
+              <button type="button" className="connect-lobby-primary" onClick={() => void handleCreate()}>
+                Create room
+              </button>
+            </section>
+
+            <span className="connect-lobby-or">or</span>
+
+            <section className="connect-lobby-card">
+              <h2>Join a friend</h2>
+              <p>Enter the room code your friend shared with you.</p>
+              <form
+                className="connect-lobby-join"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (joinCode.trim()) void handleJoin();
+                }}
+              >
+                <label htmlFor="connect-room-code">Room code</label>
+                <div className="connect-lobby-input">
+                  <input
+                    id="connect-room-code"
+                    value={joinCode.toUpperCase()}
+                    onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+                    placeholder="ABC123"
+                    maxLength={6}
+                    autoComplete="off"
+                  />
+                  <button type="submit" disabled={!joinCode.trim()}>Join</button>
+                </div>
+              </form>
+            </section>
           </div>
-          <div>
-            <input
-              value={joinCode}
-              onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-              placeholder="ABC123"
-              maxLength={6}
-            />
-            <button type="button" onClick={() => void handleJoin()}>
-              Join room
-            </button>
-          </div>
+          <p className="connect-lobby-help">
+            <strong>How to play:</strong> Take turns dropping discs. The first player to connect four in a row horizontally, vertically, or diagonally wins.
+          </p>
         </div>
       ) : (
         <div>

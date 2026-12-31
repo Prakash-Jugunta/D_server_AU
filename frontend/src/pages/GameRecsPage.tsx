@@ -50,6 +50,9 @@ export default function GameRecsPage() {
   const [query, setQuery] = useState("");
   const [link, setLink] = useState("");
   const [importing, setImporting] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [sort, setSort] = useState<"latest" | "rated">("latest");
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     gameName: "",
@@ -79,13 +82,14 @@ export default function GameRecsPage() {
     void load();
   }, [genre, platform]);
 
-  const latest = useMemo(
-    () => [...games].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [games]
-  );
-  const topRated = useMemo(
-    () => [...games].sort((a, b) => b.rating - a.rating || a.gameName.localeCompare(b.gameName)),
-    [games]
+  const sortedGames = useMemo(
+    () =>
+      [...games].sort((a, b) =>
+        sort === "rated"
+          ? b.rating - a.rating || a.gameName.localeCompare(b.gameName)
+          : b.createdAt.localeCompare(a.createdAt)
+      ),
+    [games, sort]
   );
 
   async function importLink() {
@@ -114,6 +118,8 @@ export default function GameRecsPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (saving) return;
+    setSaving(true);
     try {
       await createGameRec({
         gameName: form.gameName,
@@ -140,126 +146,197 @@ export default function GameRecsPage() {
         year: "",
       });
       setLink("");
+      setShowForm(false);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to save that recommendation.");
+    } finally {
+      setSaving(false);
     }
   }
 
   return (
     <div className="dashboard-feature">
       <span className="dashboard-eyebrow">✦ GAME NIGHT ✦</span>
-      <h1>Game recommendations</h1>
-      {error && <p className="dashboard-feature-error">{error}</p>}
-
-      <form className="dashboard-feature-form" onSubmit={(event) => void onSubmit(event)}>
-        <input
-          className="full"
-          placeholder="Paste a link"
-          value={link}
-          onChange={(event) => setLink(event.target.value)}
-        />
-        <button type="button" onClick={() => void importLink()} disabled={importing}>
-          {importing ? "Reading..." : "Import link"}
-        </button>
-        <input
-          required
-          maxLength={160}
-          placeholder="Game name"
-          value={form.gameName}
-          onChange={(event) => setForm({ ...form, gameName: event.target.value })}
-        />
-        <select
-          value={form.platform}
-          onChange={(event) => setForm({ ...form, platform: event.target.value })}
+      <div className="dashboard-feature-header">
+        <h1>Game recommendations</h1>
+        <button
+          type="button"
+          className="dashboard-feature-recommend"
+          aria-expanded={showForm}
+          aria-controls="game-recommendation-form"
+          onClick={() => setShowForm((current) => !current)}
         >
-          {PLATFORMS.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <select
-          value={form.genre}
-          onChange={(event) => setForm({ ...form, genre: event.target.value })}
-        >
-          {GENRES.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <select
-          value={form.difficulty}
-          onChange={(event) => setForm({ ...form, difficulty: event.target.value })}
-        >
-          {DIFFICULTIES.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <input
-          required
-          placeholder="Playtime, e.g. 12 hours"
-          value={form.playtime}
-          onChange={(event) => setForm({ ...form, playtime: event.target.value })}
-        />
-        <input
-          type="number"
-          min={1}
-          max={10}
-          value={form.rating}
-          onChange={(event) => setForm({ ...form, rating: Number(event.target.value) })}
-        />
-        <textarea
-          required
-          maxLength={800}
-          placeholder="Why should the squad play this?"
-          value={form.whyRecommend}
-          onChange={(event) => setForm({ ...form, whyRecommend: event.target.value })}
-        />
-        <button type="submit">Submit recommendation</button>
-      </form>
-
-      <div className="dashboard-feature-toolbar">
-        <input
-          placeholder="Search games"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <select value={genre} onChange={(event) => setGenre(event.target.value)}>
-          <option value="">All genres</option>
-          {GENRES.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <select value={platform} onChange={(event) => setPlatform(event.target.value)}>
-          <option value="">All platforms</option>
-          {PLATFORMS.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-        <button type="button" onClick={() => void load()}>
-          Search
+          {showForm ? "Close" : "Recommend"}
         </button>
       </div>
+      {error && <p className="dashboard-feature-error">{error}</p>}
 
-      {games.length === 0 && !error ? (
-        <p className="rec-empty">No game recommendations yet.</p>
-      ) : (
-        <div className="rec-columns">
-          <section>
-            <h2 className="rec-heading">Top Rated</h2>
-            <ul className="rec-list">
-              {topRated.map((game) => (
-                <GameRow key={`rated-${game.id}`} game={game} />
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="rec-heading">Latest Added</h2>
-            <ul className="rec-list">
-              {latest.map((game) => (
-                <GameRow key={`latest-${game.id}`} game={game} />
-              ))}
-            </ul>
-          </section>
+      <form id="game-recommendation-form" className="dashboard-feature-form rec-form" hidden={!showForm} onSubmit={(event) => void onSubmit(event)}>
+        <div>
+          <h2 className="rec-form-title">Recommend a game</h2>
+          <p className="rec-form-hint">Start with a link or fill in the details yourself, then click Post recommendation.</p>
         </div>
+
+        <div className="rec-form-section">
+          <h3 className="rec-form-subtitle"><label htmlFor="game-link">Quick add from a link</label></h3>
+          <p className="rec-form-hint" id="game-link-hint">
+            Use a Steam game link starting with https:// (Letterboxd and TMDB also work). Click Import link to fill in the fields below; you can edit them before posting.
+          </p>
+          <div className="rec-form-import">
+            <input
+              id="game-link"
+              aria-describedby="game-link-hint"
+              placeholder="Paste a link"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+            />
+            <button type="button" onClick={() => void importLink()} disabled={importing}>
+              {importing ? "Reading..." : "Import link"}
+            </button>
+          </div>
+        </div>
+
+        <div className="rec-form-divider"><span>or fill in manually</span></div>
+
+        <div className="rec-form-grid">
+          <label className="rec-field">
+            <span>Title</span>
+            <input
+              required
+              maxLength={160}
+              value={form.gameName}
+              onChange={(event) => setForm({ ...form, gameName: event.target.value })}
+            />
+          </label>
+          <label className="rec-field">
+            <span>Platform</span>
+            <select
+              value={form.platform}
+              onChange={(event) => setForm({ ...form, platform: event.target.value })}
+            >
+              {PLATFORMS.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+          <label className="rec-field">
+            <span>Genre</span>
+            <select
+              value={form.genre}
+              onChange={(event) => setForm({ ...form, genre: event.target.value })}
+            >
+              {GENRES.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+          <label className="rec-field">
+            <span>Difficulty</span>
+            <select
+              value={form.difficulty}
+              onChange={(event) => setForm({ ...form, difficulty: event.target.value })}
+            >
+              {DIFFICULTIES.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+          </label>
+          <label className="rec-field">
+            <span>Playtime</span>
+            <input
+              required
+              placeholder="e.g. 12 hours"
+              value={form.playtime}
+              onChange={(event) => setForm({ ...form, playtime: event.target.value })}
+            />
+          </label>
+          <label className="rec-field">
+            <span>Rating (1–10)</span>
+            <input
+              type="number"
+              min={1}
+              max={10}
+              value={form.rating}
+              onChange={(event) => setForm({ ...form, rating: Number(event.target.value) })}
+            />
+          </label>
+          <label className="rec-field rec-field-full">
+            <span>Cover image URL (optional)</span>
+            <input
+              placeholder="https://..."
+              value={form.imageUrl}
+              onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}
+            />
+          </label>
+          <label className="rec-field rec-field-full">
+            <span>Why do you recommend it?</span>
+            <textarea
+              required
+              maxLength={800}
+              placeholder="Tell the community why they should play it."
+              value={form.whyRecommend}
+              onChange={(event) => setForm({ ...form, whyRecommend: event.target.value })}
+            />
+          </label>
+        </div>
+
+        <div className="rec-form-actions">
+          <button type="button" className="dashboard-feature-cancel" onClick={() => setShowForm(false)}>
+            Cancel
+          </button>
+          <button type="submit" className="rec-form-submit" disabled={saving}>{saving ? "Posting..." : "Post recommendation"}</button>
+        </div>
+      </form>
+
+      {!showForm && (
+        <>
+          <div className="dashboard-feature-toolbar">
+            <input
+              placeholder="Search games"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <select value={genre} onChange={(event) => setGenre(event.target.value)}>
+              <option value="">All genres</option>
+              {GENRES.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+            <select value={platform} onChange={(event) => setPlatform(event.target.value)}>
+              <option value="">All platforms</option>
+              {PLATFORMS.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+            <button type="button" onClick={() => void load()}>
+              Search
+            </button>
+          </div>
+
+          {games.length === 0 && !error ? (
+            <p className="rec-empty">No game recommendations yet.</p>
+          ) : (
+            <section className="rec-single-list">
+              <div className="rec-list-header">
+                <h2 className="rec-heading">Recommendations</h2>
+                <div className="rec-sort" role="group" aria-label="Sort games">
+                  <button type="button" className={sort === "latest" ? "is-on" : ""} aria-pressed={sort === "latest"} onClick={() => setSort("latest")}>
+                    Latest
+                  </button>
+                  <button type="button" className={sort === "rated" ? "is-on" : ""} aria-pressed={sort === "rated"} onClick={() => setSort("rated")}>
+                    Top rated
+                  </button>
+                </div>
+              </div>
+              <ul className="rec-list">
+                {sortedGames.map((game) => (
+                  <GameRow key={game.id} game={game} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </div>
   );
