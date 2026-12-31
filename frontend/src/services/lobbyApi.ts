@@ -338,6 +338,109 @@ export async function getSnakeLeaderboard(): Promise<SnakeLeaderboardRow[]> {
   return parse(await apiFetch("/api/snake/leaderboard"));
 }
 
+export interface UnoPublicRoom {
+  code: string;
+  players: number;
+  maxPlayers: number;
+  stacking: boolean;
+  host: string;
+}
+
+export interface UnoPlayerView {
+  discordId: string;
+  displayName: string;
+  avatarUrl: string;
+  ready: boolean;
+  connected: boolean;
+  spectator: boolean;
+  host: boolean;
+  cardCount?: number;
+}
+
+export interface UnoCardView {
+  id: string;
+  color: string;
+  rank: string;
+  label: string;
+  points: number;
+}
+
+export interface UnoMatchPlayer {
+  id: string;
+  name: string;
+  cardCount: number;
+  saidUno: boolean;
+  vulnerable: boolean;
+}
+
+export interface UnoEvent {
+  kind: string;
+  text: string;
+}
+
+export interface UnoMatchState {
+  currentColor: string;
+  direction: number;
+  currentPlayerId: string;
+  drawPileCount: number;
+  discardCount: number;
+  topDiscard: UnoCardView | null;
+  awaitingColor: boolean;
+  awaitingStartColor: boolean;
+  pendingDrawFour: boolean;
+  pendingDraw: number;
+  stacking: boolean;
+  drewThisTurn: boolean;
+  unoVulnerable: string;
+  seq: number;
+  players: UnoMatchPlayer[];
+  hand: UnoCardView[];
+  playableIds: string[];
+  events: UnoEvent[];
+  finished: boolean;
+  winnerId: string;
+  winnerScore: number;
+  turnEndsAt: number;
+}
+
+export interface UnoRanking {
+  discordId: string;
+  displayName: string;
+  cardCount: number;
+  handPoints: number;
+  score: number;
+  placement: number;
+}
+
+export interface UnoRoomView {
+  code: string;
+  status: string;
+  hostId: string;
+  publicRoom: boolean;
+  stacking: boolean;
+  countdown: number;
+  turnEndsAt: number;
+  players: UnoPlayerView[];
+  state?: UnoMatchState;
+  results?: {
+    winnerId: string;
+    winnerScore: number;
+    rankings: UnoRanking[];
+  };
+}
+
+export async function getUnoSession(): Promise<PlaySession> {
+  return parse(await apiFetch("/api/uno/session"));
+}
+
+export async function listUnoRooms(): Promise<UnoPublicRoom[]> {
+  return parse(await apiFetch("/api/uno/rooms"));
+}
+
+export async function getUnoLeaderboard(): Promise<LeaderboardRow[]> {
+  return parse(await apiFetch("/api/uno/leaderboard"));
+}
+
 export async function getAdminStats(): Promise<AdminStats> {
   return parse(await apiFetch("/api/admin/stats"));
 }

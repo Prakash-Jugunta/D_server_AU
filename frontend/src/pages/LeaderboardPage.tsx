@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   getLeaderboard,
   getSnakeLeaderboard,
+  getUnoLeaderboard,
   type LeaderboardRow,
   type SnakeLeaderboardRow,
 } from "../services/lobbyApi";
@@ -9,13 +10,15 @@ import {
 export default function LeaderboardPage() {
   const [rows, setRows] = useState<LeaderboardRow[]>([]);
   const [snakeRows, setSnakeRows] = useState<SnakeLeaderboardRow[]>([]);
+  const [unoRows, setUnoRows] = useState<LeaderboardRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([getLeaderboard(), getSnakeLeaderboard()])
-      .then(([connectFour, snake]) => {
+    Promise.all([getLeaderboard(), getSnakeLeaderboard(), getUnoLeaderboard()])
+      .then(([connectFour, snake, uno]) => {
         setRows(connectFour);
         setSnakeRows(snake);
+        setUnoRows(uno);
       })
       .catch((err: unknown) =>
         setError(err instanceof Error ? err.message : "Unable to load the leaderboard.")
@@ -65,6 +68,26 @@ export default function LeaderboardPage() {
         ))}
         {snakeRows.length === 0 && !error && (
           <li className="is-empty">No finished Snake matches yet.</li>
+        )}
+      </ul>
+
+      <h2>UNO</h2>
+      <p>Wins are worth 3 points. Round scores use official card values.</p>
+      <ul className="dashboard-feature-list">
+        {unoRows.map((row) => (
+          <li key={row.discordId}>
+            <div>
+              <strong>
+                #{row.rank} {row.displayName}
+              </strong>
+              <span>
+                {row.wins} wins · {row.losses} losses · {row.draws} draws · {row.score} pts
+              </span>
+            </div>
+          </li>
+        ))}
+        {unoRows.length === 0 && !error && (
+          <li className="is-empty">No finished UNO matches yet.</li>
         )}
       </ul>
     </div>
