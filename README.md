@@ -3,7 +3,7 @@
 Community dashboard for the **Anything but Among Us** Discord server.
 
 - Frontend: React + Vite on Vercel (`https://d-server-au.vercel.app`)
-- Backend: Spring Boot on Render (`https://the-lobby-backend-pv9d.onrender.com`)
+- Backend: Spring Boot on Render (`https://the-lobby-backend-sg.onrender.com`)
 - Auth: existing Discord OAuth2 login. Only members of the configured guild can sign in.
 
 This upgrade adds a redesigned member dashboard, PostgreSQL persistence, live Connect Four, movie and game recommendations, and an admin portal.
@@ -71,7 +71,7 @@ Two windows are enough to start a match. A third window as `tree` or `vii` is us
 | `DISCORD_REDIRECT_URI` | yes | Existing OAuth callback, typically `https://d-server-au.vercel.app/login/oauth2/code/discord` |
 | `DATABASE_URL` | yes for new features | Render Postgres URL (`postgres://...` or `jdbc:postgresql://...`). If this is missing, the site still boots; Discord login and server stats keep working, and community APIs return HTTP 503 with a clear message |
 | `ADMIN_DISCORD_IDS` | no | Extra Discord admin IDs, separated by commas. The two lobby admins are configured separately in `app.lobby-admin-ids`. |
-| `REALTIME_PUBLIC_URL` | yes for production multiplayer | Public backend origin used by the browser WebSocket, e.g. `wss://the-lobby-backend-pv9d.onrender.com` |
+| `REALTIME_PUBLIC_URL` | yes for production multiplayer | Public WebSocket origin for the same backend as the Vercel API rewrites, e.g. `wss://the-lobby-backend-sg.onrender.com` |
 | `REALTIME_TOKEN_SECRET` | optional | HMAC secret for short-lived game tokens. Defaults to the Discord client secret |
 | `APP_DEV_LOGIN` | no | Leave unset or `false` in production |
 | `FRONTEND_URL` | recommended | Frontend origin for OAuth redirects, CORS, and WebSockets. Defaults to `https://d-server-au.vercel.app` |
@@ -93,7 +93,7 @@ Optional: if you later add a `VITE_` variable, rebuild the frontend after settin
 ## Deploy notes
 
 1. Create a Render PostgreSQL instance and copy its **Internal Database URL** into the backend service as `DATABASE_URL`.
-2. Set `REALTIME_PUBLIC_URL=wss://the-lobby-backend-pv9d.onrender.com` on Render.
+2. Set `REALTIME_PUBLIC_URL=wss://the-lobby-backend-sg.onrender.com` on Render.
 3. Optionally set `ADMIN_DISCORD_IDS` to grant additional Discord accounts admin access.
 4. Leave `DISCORD_BOT_ENABLED` unset or `false`. The backend will start without connecting to Discord.
 5. Keep the existing Discord redirect URL. No new Discord OAuth scopes are required (`identify` and `guilds` are enough).
@@ -105,6 +105,12 @@ Optional: if you later add a `VITE_` variable, rebuild the frontend after settin
    - Frontend: `npm run build` in `frontend`
    - Backend: the existing Dockerfile (`java -Dserver.port=${PORT:-8080} -jar app.jar`)
 11. The backend Docker build resolves Maven dependencies through Google's Maven Central mirror and retries HTTP 429 responses. The runtime image and start command are unchanged.
+
+## Multiplayer sessions
+
+Production uses Spring Session JDBC when the database is configured. Flyway V4 creates the session tables. Users with an old in-memory session must sign in once after the upgrade. Active sessions then survive backend restarts until they expire or the user logs out. The dev, local and test profiles keep servlet sessions in memory.
+
+Keep the Discord callback and API requests on the same frontend host so the browser sends the session cookie. Live games still use in-memory rooms. Use one backend instance for both the API and WebSocket endpoints. A restart ends active games.
 
 ## Discord bot temporarily disabled
 

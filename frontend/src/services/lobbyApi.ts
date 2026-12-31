@@ -292,25 +292,34 @@ export async function previewImport(url: string): Promise<ImportPreview> {
   );
 }
 
+async function playRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  try {
+    const response = await apiFetch(`/api/play/${path}`, {
+      ...options, signal: AbortSignal.timeout(25_000), cache: "no-store",
+    });
+    return await parse<T>(response);
+  } catch (err) {
+    if (err instanceof Error && err.name === "TimeoutError") {
+      throw new Error("The game server took too long to respond. Wait a moment and try again.");
+    }
+    throw err;
+  }
+}
+
 export async function getPlaySession(): Promise<PlaySession> {
-  return parse(await apiFetch("/api/play/session"));
+  return playRequest("session");
 }
 
 export async function createRoom(): Promise<RoomState> {
-  return parse(await apiFetch("/api/play/rooms", { method: "POST" }));
+  return playRequest("rooms", { method: "POST" });
 }
 
 export async function joinRoom(code: string): Promise<RoomState> {
-  return parse(
-    await apiFetch("/api/play/rooms/join", {
-      method: "POST",
-      body: JSON.stringify({ code }),
-    })
-  );
+  return playRequest("rooms/join", { method: "POST", body: JSON.stringify({ code }) });
 }
 
 export async function getRoom(code: string): Promise<RoomState> {
-  return parse(await apiFetch(`/api/play/rooms/${code}`));
+  return playRequest(`rooms/${encodeURIComponent(code)}`);
 }
 
 export async function getLeaderboard(): Promise<LeaderboardRow[]> {

@@ -12,11 +12,13 @@ import ConnectBoard from "./ConnectBoard";
 
 export default function PlayPage() {
   const socketRef = useRef<WebSocket | null>(null);
-  const [code, setCode] = useState(() => {
+  const [target, setTarget] = useState<{ code: string; snapshot?: RoomState }>(() => {
     const stored = sessionStorage.getItem("lobby-play-code") ?? "";
     sessionStorage.removeItem("lobby-play-code");
-    return stored;
+    return { code: stored };
   });
+  const { code, snapshot } = target;
+  const [opening, setOpening] = useState<"create" | "join" | null>(null);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [joinCode, setJoinCode] = useState(code);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +45,9 @@ export default function PlayPage() {
         const session = await getPlaySession();
         if (cancelled) return;
         setDiscordId(session.discordId);
-        const snapshot = await getRoom(roomCode);
+        const initialRoom = snapshot ?? await getRoom(roomCode);
         if (cancelled) return;
-        setRoom(snapshot);
+        setRoom(initialRoom);
 
         const wsUrl = session.wsUrl.startsWith("ws")
           ? session.wsUrl
@@ -94,23 +96,21 @@ export default function PlayPage() {
       cancelled = true;
       socketRef.current?.close();
     };
-  }, [code]);
+  }, [code, snapshot]);
 
-  async function handleCreate() {
+  async function openRoom(action: "create" | "join") {
+    if (opening) return;
+    setOpening(action);
+    setError(null);
     try {
-      const created = await createRoom();
-      setCode(created.code);
+      const result = action === "create"
+        ? await createRoom()
+        : await joinRoom(joinCode.trim().toUpperCase());
+      setTarget({ code: result.code, snapshot: result });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to create a room.");
-    }
-  }
-
-  async function handleJoin() {
-    try {
-      const joined = await joinRoom(joinCode.trim().toUpperCase());
-      setCode(joined.code);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to join that room.");
+      setError(err instanceof Error ? err.message : "Unable to open the room.");
+    } finally {
+      setOpening(null);
     }
   }
 
@@ -165,15 +165,23 @@ export default function PlayPage() {
           </div>
         )}
       </div>
-      {error && <p role="alert" className="dashboard-feature-error">{error}</p>}
+      {error === "UNAUTHENTICATED" ? (
+        <div className="four-login" role="alert">
+          <span>Your session is no longer valid. Sign in again to play.</span>
+          <a href="/#id-login" onClick={() => {
+            sessionStorage.setItem("lobby-dashboard-section", "play");
+            if (code) sessionStorage.setItem("lobby-play-code", code);
+          }}>Sign in again</a>
+        </div>
+      ) : error && <p role="alert" className="dashboard-feature-error">{error}</p>}
       {!code ? (
         <div className="connect-lobby">
           <div className="connect-lobby-choices">
             <section className="connect-lobby-card">
               <Plus size={24}/><h2>Start a game</h2>
               <p>Create a room and share the code with a friend.</p>
-              <button type="button" className="connect-lobby-primary" onClick={() => void handleCreate()}>
-                Create room
+              <button type="button" className="connect-lobby-primary" disabled={!!opening || error === "UNAUTHENTICATED"} onClick={() => void openRoom("create")}>
+                {opening === "create" ? "Creating room…" : "Create room"}
               </button>
             </section>
 
@@ -184,20 +192,23 @@ export default function PlayPage() {
                 className="connect-lobby-join"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (joinCode.trim()) void handleJoin();
+                  if (joinCode.trim() && error !== "UNAUTHENTICATED") void openRoom("join");
                 }}
               >
                 <label htmlFor="connect-room-code">Room code</label>
                 <div className="connect-lobby-input">
                   <input
                     id="connect-room-code"
+                    disabled={!!opening || error === "UNAUTHENTICATED"}
                     value={joinCode.toUpperCase()}
                     onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
                     placeholder="ABC123"
                     maxLength={6}
                     autoComplete="off"
                   />
-                  <button type="submit" disabled={!joinCode.trim()}>Join</button>
+                  <button type="submit" disabled={!!opening || error === "UNAUTHENTICATED" || !joinCode.trim()}>
+                    {opening === "join" ? "Joining…" : "Join"}
+                  </button>
                 </div>
               </form>
             </section>
@@ -230,7 +241,7 @@ export default function PlayPage() {
             )}
             {status === "Disconnected" && (
               <button type="button" onClick={() => {
-                setCode("");
+                setTarget({ code: "" });
                 setRoom(null);
                 setError(null);
                 setStatus("Connecting");

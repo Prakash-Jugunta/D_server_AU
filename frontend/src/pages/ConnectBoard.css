@@ -32,6 +32,20 @@
   & button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   & p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 12px 0 0; }
   & .dashboard-feature-error { color: #ffa6b7; }
+  & .four-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid #ff82955c;
+    border-radius: 12px;
+    background: #ff829512;
+    font-size: 14px;
+    & a { color: #ffd06a; font-weight: 700; }
+  }
   & .four-heading {
     display: flex;
     align-items: center;

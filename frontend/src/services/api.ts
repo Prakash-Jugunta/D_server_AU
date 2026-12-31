@@ -7,9 +7,9 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : null;
 }
 
-export async function ensureCsrf(): Promise<void> {
+export async function ensureCsrf(signal?: AbortSignal | null): Promise<void> {
   if (!readCookie("XSRF-TOKEN")) {
-    await fetch(`${API_BASE_URL}/api/csrf`, { credentials: "include" });
+    await fetch(`${API_BASE_URL}/api/csrf`, { credentials: "include", signal });
   }
 }
 
@@ -21,7 +21,7 @@ export async function apiFetch(
   const headers = new Headers(options.headers);
 
   if (method !== "GET" && method !== "HEAD") {
-    await ensureCsrf();
+    await ensureCsrf(options.signal);
     const csrf = readCookie("XSRF-TOKEN");
     if (csrf) {
       headers.set("X-XSRF-TOKEN", csrf);
