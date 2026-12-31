@@ -41,6 +41,8 @@ const RU_DISCORD_ID = "1387064264552087673";
 const JK_DISCORD_ID = "863071631961620500";
 const LEADER_DISCORD_ID = "1165706196729221301";
 const QUEEN_DISCORD_ID = "1523702523305656370";
+const LEADER_NAME = "Prakash";
+const QUEEN_NAME = "Mikasa";
 
 const DEV_GREET_TARGETS = ["leader", "queen", "silkypin", "tree", "vii", "roxx", "ru", "jk"] as const;
 type DevGreetTarget = (typeof DEV_GREET_TARGETS)[number];
@@ -667,13 +669,13 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
 
       {greetingOpen && isLeader && (
         <LeaderGreetingCard
-          name={user?.globalName || user?.username || "Friend"}
+          name={LEADER_NAME}
           onClose={closeGreeting}
         />
       )}
       {greetingOpen && !isLeader && isQueen && (
         <QueenGreetingCard
-          name={user?.globalName || user?.username || "Friend"}
+          name={QUEEN_NAME}
           onClose={closeGreeting}
         />
       )}
