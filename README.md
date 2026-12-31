@@ -57,6 +57,10 @@ The browser talks to `/ws/snake` on the backend. Vite already proxies `/ws` to `
 
 Two windows are enough to start a match. A third window as `tree` or `vii` is useful for a 3-player round.
 
+### Multiplayer UNO locally
+
+The same backend and frontend processes host UNO. Open **Game**, choose **UNO**, and use the same `devRole` windows. Details are in `docs/multiplayer-uno.md`. The socket is `/ws/uno`. Flyway V4 stores UNO matches; leaderboard rows use `game_key = uno`.
+
 ## Environment variables
 
 ### Render (backend)
@@ -144,7 +148,7 @@ cd backend
 bash ./mvnw test
 ```
 
-The smoke tests cover health, auth, movie posting and likes, game recommendation validation, admin authorization, and room management. Snake engine, room lifecycle, and a three-client WebSocket match are covered under `backend/src/test/java/com/discordwebsite/backend/snake`.
+The smoke tests cover health, auth, movie posting and likes, game recommendation validation, admin authorization, and room management. Snake engine, room lifecycle, and a three-client WebSocket match are covered under `backend/src/test/java/com/discordwebsite/backend/snake`. UNO deck, rules, and a three-client WebSocket match are covered under `backend/src/test/java/com/discordwebsite/backend/uno`.
 
 ## New routes
 

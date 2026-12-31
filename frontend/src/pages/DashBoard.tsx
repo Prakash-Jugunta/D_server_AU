@@ -28,7 +28,7 @@ import ViiGreetingCard from "../components/ViiGreetingCard";
 import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
-import SnakeHub from "../components/games/SnakeHub";
+import GamesHub from "../components/games/GamesHub";
 
 const SILKYPIN_DISCORD_ID = "1474366921859399722";
 const TREE_DISCORD_ID = "1113772343207141406";
@@ -511,7 +511,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
             {activeSection === "game" && (
               <div className="greeting-content section-content game-content" key="game">
                 <div className="dashboard-game-panel">
-                  <SnakeHub avatarUrl={user?.avatarUrl ?? undefined} />
+                  <GamesHub avatarUrl={user?.avatarUrl ?? undefined} />
                 </div>
               </div>
             )}
