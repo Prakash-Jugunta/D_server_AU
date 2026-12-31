@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, Copy, Plus, RotateCcw, Users } from "lucide-react";
 import {
   createRoom,
   getPlaySession,
@@ -7,11 +8,7 @@ import {
   type RoomState,
 } from "../services/lobbyApi";
 
-function cellClass(value: number): string {
-  if (value === 1) return "red";
-  if (value === 2) return "gold";
-  return "";
-}
+import ConnectBoard from "./ConnectBoard";
 
 export default function PlayPage() {
   const socketRef = useRef<WebSocket | null>(null);
@@ -23,16 +20,19 @@ export default function PlayPage() {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [joinCode, setJoinCode] = useState(code);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState("Idle");
+  const [status, setStatus] = useState("Connecting");
+  const [copied, setCopied] = useState(false);
+  const pending = useRef(false);
+  const [falling, setFalling] = useState(false);
+  const trackDrop = useCallback((animation: Animation) => {
+    setFalling(true);
+    animation.onfinish = animation.oncancel = () => setFalling(false);
+  }, []);
   const [discordId, setDiscordId] = useState<string>("");
 
   const mySeat = useMemo(() => {
     return room?.players.find((player) => player.discordId === discordId)?.seat ?? 0;
   }, [room, discordId]);
-
-  function openRoom(nextCode: string) {
-    setCode(nextCode);
-  }
 
   useEffect(() => {
     if (!code) return;
@@ -44,7 +44,8 @@ export default function PlayPage() {
         if (cancelled) return;
         setDiscordId(session.discordId);
         const snapshot = await getRoom(roomCode);
-        if (!cancelled) setRoom(snapshot);
+        if (cancelled) return;
+        setRoom(snapshot);
 
         const wsUrl = session.wsUrl.startsWith("ws")
           ? session.wsUrl
@@ -56,13 +57,16 @@ export default function PlayPage() {
           `${wsUrl}?token=${encodeURIComponent(session.token)}`
         );
         socketRef.current = socket;
-        setStatus("Connecting...");
+        setStatus("Connecting");
 
         socket.onopen = () => {
+          if (cancelled) return;
           setStatus("Live");
           socket.send(JSON.stringify({ type: "join", code: roomCode }));
         };
         socket.onmessage = (event) => {
+          if (cancelled) return;
+          pending.current = false;
           const payload = JSON.parse(event.data) as {
             type: string;
             room?: RoomState;
@@ -76,9 +80,11 @@ export default function PlayPage() {
             setError(payload.message);
           }
         };
-        socket.onclose = () => setStatus("Disconnected");
-        socket.onerror = () => setError("The live game connection failed.");
+        socket.onclose = () => { if (!cancelled) setStatus("Disconnected"); };
+        socket.onerror = () => { if (!cancelled) setError("The live game connection failed."); };
       } catch (err) {
+        if (cancelled) return;
+        setStatus("Disconnected");
         setError(err instanceof Error ? err.message : "Unable to open that room.");
       }
     }
@@ -93,7 +99,7 @@ export default function PlayPage() {
   async function handleCreate() {
     try {
       const created = await createRoom();
-      openRoom(created.code);
+      setCode(created.code);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create a room.");
     }
@@ -102,43 +108,77 @@ export default function PlayPage() {
   async function handleJoin() {
     try {
       const joined = await joinRoom(joinCode.trim().toUpperCase());
-      openRoom(joined.code);
+      setCode(joined.code);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to join that room.");
     }
   }
 
   function drop(column: number) {
-    socketRef.current?.send(JSON.stringify({ type: "move", column }));
+    if (!canPlay || pending.current || socketRef.current?.readyState !== WebSocket.OPEN) return;
+    pending.current = true;
+    socketRef.current.send(JSON.stringify({ type: "move", column }));
   }
 
   function rematch() {
-    socketRef.current?.send(JSON.stringify({ type: "rematch" }));
+    if (socketRef.current?.readyState === WebSocket.OPEN) {
+      socketRef.current.send(JSON.stringify({ type: "rematch" }));
+    }
   }
 
   const winner = room?.players.find((player) => player.discordId === room.winnerId);
 
-  return (
-    <div className="dashboard-feature">
-      <span className="dashboard-eyebrow">✦ LIVE MULTIPLAYER ✦</span>
-      <h1>Connect Four</h1>
-      {error && <p className="dashboard-feature-error">{error}</p>}
+  const live = status === "Live";
+  const finished = room?.status === "finished" && !falling;
+  const canPlay = live && !falling && room?.status === "playing" && mySeat === room.currentPlayer;
+  const turn = !live || !room ? status
+    : falling ? "Disc falling…"
+    : finished ? room.draw ? "Draw!" : winner?.seat === mySeat ? "You win!" : `${winner?.displayName} wins!`
+    : room.status === "waiting" ? "Waiting for a friend"
+    : canPlay ? "Your turn" : "Opponent’s turn";
 
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setError(`Copy this room code manually: ${code}`);
+    }
+  }
+
+  return (
+    <div className="dashboard-feature four">
+      <div className="four-heading">
+        <div>
+          <span className="dashboard-eyebrow">LIVE MULTIPLAYER</span>
+          <h1>Connect <span>Four</span></h1>
+        </div>
+        {code ? (
+          <button type="button" className="four-code" onClick={copyCode} aria-label={`Copy room code ${code}`}>
+            <span>{copied ? "Copied" : "Room code"}<strong>{code}</strong></span>
+            {copied ? <Check size={16}/> : <Copy size={16}/>}
+          </button>
+        ) : (
+          <div className="four-logo" aria-hidden="true">
+            {[1,2,1,2].map((seat, i) => <i key={i} data-seat={seat}/>)}
+          </div>
+        )}
+      </div>
+      {error && <p role="alert" className="dashboard-feature-error">{error}</p>}
       {!code ? (
         <div className="connect-lobby">
           <div className="connect-lobby-choices">
             <section className="connect-lobby-card">
-              <h2>Start a new game</h2>
+              <Plus size={24}/><h2>Start a game</h2>
               <p>Create a room and share the code with a friend.</p>
               <button type="button" className="connect-lobby-primary" onClick={() => void handleCreate()}>
                 Create room
               </button>
             </section>
 
-            <span className="connect-lobby-or">or</span>
-
             <section className="connect-lobby-card">
-              <h2>Join a friend</h2>
+              <Users size={24}/><h2>Join a friend</h2>
               <p>Enter the room code your friend shared with you.</p>
               <form
                 className="connect-lobby-join"
@@ -167,58 +207,39 @@ export default function PlayPage() {
           </p>
         </div>
       ) : (
-        <div>
-          <p>
-            Room {code} · {status} · {room?.status ?? "loading"}
-          </p>
-          <div className="dashboard-connect-board">
-            {room?.board.flatMap((row, rowIndex) =>
-              row.map((value, columnIndex) => (
-                <button
-                  key={`${rowIndex}-${columnIndex}`}
-                  type="button"
-                  className={cellClass(value)}
-                  onClick={() => drop(columnIndex)}
-                  aria-label={`Drop in column ${columnIndex + 1}`}
-                />
-              ))
+        <div className="four-match" data-falling={falling}>
+          <div className="four-players">
+            {[1,2].map(seat => {
+              const player = room?.players.find(p => p.seat === seat);
+              const active = live && !falling && room?.status === "playing" && seat === room.currentPlayer;
+              return (
+                <div key={seat} className="four-player" data-seat={seat} data-active={active}>
+                  <i aria-hidden="true"/>
+                  <div>
+                    <strong>{player?.displayName || "Open seat"}</strong>
+                    <small>{seat === 1 ? "Red" : "Gold"}{mySeat === seat && " · You"}</small>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="four-status" role="status">
+            <span>{turn}</span>
+            {finished && live && (
+              <button type="button" onClick={rematch}><RotateCcw size={14}/> Rematch</button>
+            )}
+            {status === "Disconnected" && (
+              <button type="button" onClick={() => {
+                setCode("");
+                setRoom(null);
+                setError(null);
+                setStatus("Connecting");
+                pending.current = false;
+              }}>Back to lobby</button>
             )}
           </div>
-          {room?.status === "finished" && (
-            <p>
-              {room.draw
-                ? "It's a draw."
-                : `${winner?.displayName ?? "Someone"} wins.`}{" "}
-              <button type="button" onClick={rematch}>
-                Rematch
-              </button>
-            </p>
-          )}
-          <ul className="dashboard-feature-list">
-            {room?.players.map((player) => (
-              <li key={player.discordId}>
-                <div>
-                  <strong>{player.displayName}</strong>
-                  <span>
-                    {player.seat === 1 ? "Red" : "Gold"}
-                    {player.discordId === discordId ? " · you" : ""}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p>
-            {room?.status === "waiting"
-              ? "Waiting for a second player."
-              : room?.status === "finished"
-                ? room.draw
-                  ? "Match finished in a draw."
-                  : "Match finished."
-                : mySeat && room?.currentPlayer === mySeat
-                  ? "Your turn."
-                  : "Opponent's turn."}
-          </p>
-          <p>Share this room code: {code}</p>
+          {room && <ConnectBoard key={room.code} room={room} canPlay={canPlay} onDrop={drop} onMotion={trackDrop} />}
+          {room?.status === "waiting" && <p>Share the room code above to invite your opponent.</p>}
         </div>
       )}
     </div>

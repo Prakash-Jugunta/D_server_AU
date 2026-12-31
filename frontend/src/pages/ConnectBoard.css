@@ -1,0 +1,176 @@
+.dashboard-greeting:has(.dashboard-feature.four) {
+  padding: clamp(14px, 2.5vw, 32px);
+  max-height: none;
+  background: radial-gradient(ellipse at 50% 85%, #352d73, transparent 72%), #10132a;
+  & .christmas-ornaments { display: none; }
+  & .section-content { margin-block: auto; }
+}
+
+.dashboard-feature.four {
+  width: min(100%, 720px);
+  margin: auto;
+  container-type: inline-size;
+  --text: #f6f4ff;
+  --muted: #b9bfdc;
+  color: var(--text);
+
+  & [data-seat="1"] { --disc: #ff526e; --light: #ff9d98; --edge: #ac194d; }
+  & [data-seat="2"] { --disc: #ffbf2d; --light: #fff191; --edge: #cb6814; }
+
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text);
+    background: #272952;
+    border-color: #a29aff52;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  & button:disabled { cursor: default; }
+  & button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  & p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 12px 0 0; }
+  & .dashboard-feature-error { color: #ffa6b7; }
+  & .four-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 17px;
+  }
+  & h1 {
+    font-size: clamp(24px, 6.5cqw, 42px);
+    color: var(--text);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    margin: 6px 0 0;
+    & span { color: #ffc651; }
+  }
+  & .dashboard-eyebrow { font-size: clamp(8px, 1.8cqw, 10px); letter-spacing: .14em; }
+  & .four-code {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    & strong { display: block; color: var(--text); font-size: 16px; letter-spacing: .12em; }
+  }
+  & .four-logo { display: flex; transform: rotate(-9deg); padding-right: 5px; }
+  & .four-logo i { width: 6.5cqw; margin-left: -1.4cqw; }
+  & .connect-lobby-choices, & .four-players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 12px;
+  }
+  & .connect-lobby-card, & .four-player {
+    display: flex;
+    gap: 12px;
+    border-radius: 16px;
+    background: #ffffff08;
+    border: 1px solid #ffffff20;
+  }
+  & .connect-lobby-card {
+    flex-direction: column;
+    padding: clamp(15px, 4cqw, 26px);
+    background: linear-gradient(145deg, #ff61731a, #16182f);
+    & > svg { color: #ff8e9c; }
+    &:last-child { background: linear-gradient(145deg, #ffbe291a, #16182f); }
+    &:last-child > svg { color: #ffd278; }
+    & h2 { margin: 0; font: 700 21px Outfit, sans-serif; color: var(--text); }
+    & p { margin: 0 0 5px; }
+    & form, & .connect-lobby-primary { margin-top: auto; }
+    & label { display: block; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+    & .connect-lobby-input { display: flex; gap: 6px; }
+    & input {
+      width: 100%; min-width: 0; background: #0a1025; color: white;
+      letter-spacing: .14em; border: 1px solid #ffffff42; border-radius: 10px;
+      padding: 10px; font: 700 16px monospace;
+    }
+    & button { background: #ffd06a; color: #200d20; min-height: 44px; border: none; }
+    & button:disabled { opacity: .55; }
+    & .connect-lobby-primary { background: #fc8295; }
+  }
+  & .connect-lobby-help { margin-top: 20px; text-align: center; }
+  & .four-match { width: min(100%, 490px, max(340px, 56vh)); margin: auto; text-align: center; }
+  & .four-player {
+    text-align: left;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    min-width: 0;
+    & i { width: clamp(20px, 5cqw, 32px); }
+    & div { min-width: 0; }
+    & strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    & small { color: var(--muted); font-size: 12px; }
+    &[data-active=true] {
+      border-color: var(--disc);
+      background: color-mix(in srgb, var(--disc) 12%, transparent);
+      & small { color: var(--light); }
+    }
+  }
+  & .four-status {
+    display: flex; gap: 14px; align-items: center; justify-content: center;
+    min-height: 46px; font-size: 15px; font-weight: 700;
+    & button { padding: 6px 10px; background: #f6cf80; color: #1a1434; }
+  }
+  & .four-board {
+    --plate: #5658d5;
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    isolation: isolate;
+    padding: 2.2%;
+    background: var(--plate);
+    box-shadow: inset 0 2px 1px #b4b4ff, 0 6px #303195, 0 12px 19px #05051e66;
+    border-radius: 5% / 6%;
+    margin-bottom: 14px;
+  }
+  & .four-column {
+    display: block;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #10122f;
+    &:enabled:is(:hover,:focus-visible) {
+      --plate: #7071ec;
+      background: #252858;
+      border-radius: 10px;
+      filter: none;
+    }
+    &:focus-visible { z-index: 3; }
+  }
+  & .four-cell {
+    display: block; position: relative; aspect-ratio: 1;
+    /* Keep the faceplate above the falling token as it passes each hole. */
+    &::after {
+      content: "";
+      position: absolute; inset: 0; z-index: 2;
+      background: radial-gradient(closest-side, transparent 70%, #090d333d 78%, #333799 81%, var(--plate) 84%);
+    }
+  }
+  & .four-piece {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    &::before { content: ""; width: 78%; }
+    &[data-win=true]::after {
+      content: ""; position: absolute; inset: 19%; border-radius: 50%;
+      border: clamp(2px, .55cqw, 4px) solid white; box-shadow: 0 0 9px white;
+    }
+  }
+  & .four-match[data-falling=true] .four-piece::after { display: none; }
+  & i, & .four-piece::before {
+    display: block;
+    flex: none;
+    aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 48%, transparent 47%, #0002 49%, #fff4 54%, transparent 56%),
+      radial-gradient(circle at 35% 18%, var(--light), var(--disc) 55%, var(--edge) 94%);
+    box-shadow: inset 0 2px 1px #ffffff7a, inset 0 -3px 1px #0002, 0 2px 4px #08062188;
+  }
+}
+
+@container (max-width: 500px) {
+  .dashboard-feature.four .connect-lobby-choices { grid-template-columns: 1fr; }
+  .dashboard-feature.four .four-player { gap: 6px; padding: 8px; }
+  .dashboard-feature.four .four-code { padding: 6px; gap: 5px; }
+  .dashboard-feature.four .four-code strong { font-size: 13px; }
+}
