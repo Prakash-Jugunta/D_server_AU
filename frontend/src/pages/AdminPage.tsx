@@ -175,6 +175,9 @@ export default function AdminPage() {
                 <strong>{room.code}</strong>
                 <div className="rec-badges">
                   <span className="rec-chip rec-chip-year">{room.status}</span>
+                  {"game" in room && typeof (room as { game?: string }).game === "string" ? (
+                    <span className="rec-type">{(room as { game?: string }).game}</span>
+                  ) : null}
                 </div>
               </div>
               <button

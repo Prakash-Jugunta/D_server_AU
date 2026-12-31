@@ -35,7 +35,7 @@ export async function logout(): Promise<void> {
   }
 }
 
-export async function devLogin(role: "admin" | "member"): Promise<void> {
+export async function devLogin(role: "admin" | "member" | "tree" | "vii" | "jk" = "admin"): Promise<void> {
   const { apiFetch, readError } = await import("./api");
   const response = await apiFetch("/api/dev/login", {
     method: "POST",

@@ -48,10 +48,30 @@ public class DevLoginController {
         }
 
         String role = body == null ? "admin" : body.getOrDefault("role", "admin");
-        boolean admin = !"member".equalsIgnoreCase(role);
-        String id = admin ? "admin-user" : "crew-jk";
-        String username = admin ? "prakash" : "jk";
-        String globalName = admin ? "Prakash" : "JK";
+        boolean admin = "admin".equalsIgnoreCase(role) || role == null || role.isBlank();
+        String id;
+        String username;
+        String globalName;
+        if ("member".equalsIgnoreCase(role) || "jk".equalsIgnoreCase(role)) {
+            admin = false;
+            id = "crew-jk";
+            username = "jk";
+            globalName = "JK";
+        } else if ("tree".equalsIgnoreCase(role)) {
+            admin = false;
+            id = "crew-tree";
+            username = "tree";
+            globalName = "Tree";
+        } else if ("vii".equalsIgnoreCase(role)) {
+            admin = false;
+            id = "crew-vii";
+            username = "vii";
+            globalName = "Vii";
+        } else {
+            id = "admin-user";
+            username = "prakash";
+            globalName = "Prakash";
+        }
 
         OAuth2User principal = new DefaultOAuth2User(
                 List.of(),

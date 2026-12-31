@@ -10,6 +10,7 @@ import LeaderboardPage from "./LeaderboardPage";
 import AdminPage from "./AdminPage";
 
 import {
+  devLogin,
   getCurrentUser,
   logout,
   API_BASE_URL,
@@ -23,7 +24,7 @@ import ViiGreetingCard from "../components/ViiGreetingCard";
 import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
-import SnakeGame from "../components/games/SnakeGame";
+import SnakeHub from "../components/games/SnakeHub";
 
 const SILKYPIN_DISCORD_ID = "1474366921859399722";
 const TREE_DISCORD_ID = "1113772343207141406";
@@ -106,6 +107,21 @@ function DashBoard() {
           err instanceof Error &&
           err.message === "UNAUTHENTICATED"
         ) {
+          if (import.meta.env.DEV) {
+            try {
+              const requested = new URLSearchParams(window.location.search).get("devRole");
+              const role =
+                requested === "member" || requested === "tree" || requested === "vii" || requested === "jk"
+                  ? requested
+                  : "admin";
+              await devLogin(role);
+              const data = await getCurrentUser();
+              setUser(data);
+              return;
+            } catch {
+              // Fall through to Discord login when the local backend is not in dev mode.
+            }
+          }
           const health = await getHealth().catch(() => null);
           window.location.href = health?.idLoginEnabled
             ? "/#id-login"
@@ -474,7 +490,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
             {activeSection === "game" && (
               <div className="greeting-content section-content game-content" key="game">
                 <div className="dashboard-game-panel">
-                  <SnakeGame avatarUrl={user?.avatarUrl ?? undefined} />
+                  <SnakeHub avatarUrl={user?.avatarUrl ?? undefined} />
                 </div>
               </div>
             )}

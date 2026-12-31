@@ -1,0 +1,137 @@
+.multi-snake__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.multi-snake h2,
+.multi-snake h3 {
+  margin: 0;
+}
+
+.multi-snake__error {
+  margin: 0;
+  color: #fda4af;
+  font-size: 0.85rem;
+}
+
+.multi-snake__lobby {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.multi-snake__card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.95rem;
+  border: 1px solid rgba(166, 156, 233, 0.18);
+  border-radius: 14px;
+  background: rgba(20, 25, 49, 0.42);
+  text-align: left;
+}
+
+.multi-snake__card label,
+.multi-snake__settings {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.multi-snake__card input,
+.multi-snake__card select,
+.multi-snake__settings select {
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(166, 156, 233, 0.22);
+  background: #0b1424;
+  color: inherit;
+}
+
+.multi-snake__rooms,
+.multi-snake__players,
+.multi-snake__scoreboard,
+.multi-snake__feed,
+.multi-snake__results ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.multi-snake__rooms button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: #c4b5fd;
+  cursor: pointer;
+  font: inherit;
+}
+
+.multi-snake__players li,
+.multi-snake__scoreboard li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.5rem;
+  align-items: center;
+}
+
+.multi-snake__players span:last-child,
+.multi-snake__scoreboard span {
+  grid-column: 2;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.multi-snake__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  grid-row: span 2;
+}
+
+.multi-snake__meta,
+.multi-snake__spectate {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+
+.multi-snake__hud {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 0.75rem;
+}
+
+.multi-snake__scoreboard li {
+  border-left: 3px solid #34d399;
+  padding-left: 0.5rem;
+}
+
+.multi-snake__feed {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.multi-snake__canvas {
+  aspect-ratio: 4 / 3;
+}
+
+.multi-snake .snake-game__mobile-controls {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .multi-snake__hud {
+    grid-template-columns: 1fr;
+  }
+
+  .multi-snake .snake-game__mobile-controls {
+    display: block;
+    text-align: center;
+  }
+}
