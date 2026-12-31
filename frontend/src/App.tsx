@@ -1,5 +1,6 @@
 import { isNewYear, seasonal } from "./season";
 import NewYearScene from "./components/NewYearScene";
+import LakesidePixelArt from "./components/LakesidePixelArt";
 
 import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
@@ -161,6 +162,9 @@ const memories = [
 // --------------------------------------------------
 // MAIN APPLICATION
 // --------------------------------------------------
+
+// Set to false to restore the original New Year and Christmas hero illustrations.
+const USE_LAKESIDE_HERO = true;
 
 function HomePage() {
   const [giftOpen, setGiftOpen] = useState(false);
@@ -482,7 +486,7 @@ function HomePage() {
 
         {/* HERO */}
 
-        <section className="hero">
+        <section className={USE_LAKESIDE_HERO ? "hero hero-lakeside" : "hero"}>
 
           <div className="hero-copy">
 
@@ -555,7 +559,7 @@ function HomePage() {
 
           </div>
 
-          {isNewYear ? <NewYearScene /> : (
+          {USE_LAKESIDE_HERO ? <LakesidePixelArt /> : isNewYear ? <NewYearScene /> : (
           <div className="hero-art">
 
             <div className="glow-orb" />

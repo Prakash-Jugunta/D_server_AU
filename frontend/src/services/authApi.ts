@@ -1,3 +1,5 @@
+import { resetPortraitReveal } from "../components/portraitReveal/session";
+
 export const API_BASE_URL = "";
 
 export interface DiscordUser {
@@ -33,6 +35,7 @@ export async function logout(): Promise<void> {
   if (!response.ok) {
     throw new Error(`Logout failed: ${response.status}`);
   }
+  resetPortraitReveal();
 }
 
 export async function devLogin(role: "admin" | "member" | "tree" | "vii" | "jk" = "admin"): Promise<void> {
