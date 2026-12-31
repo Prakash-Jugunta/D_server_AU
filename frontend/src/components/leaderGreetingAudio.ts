@@ -6,6 +6,10 @@ type AudioHandle = {
   tanjiro: () => void;
   eren: () => void;
   light: () => void;
+  chime: () => void;
+  kanao: () => void;
+  mikasa: () => void;
+  misa: () => void;
   stop: () => void;
 };
 
@@ -242,6 +246,26 @@ export function getLeaderAudio(): AudioHandle {
       tone(246.94, 0.35, "sine", 0.035);
       tone(185, 0.4, "triangle", 0.025, 0.1);
       noiseBurst(0.18, 0.04, "highpass", 2800, 0.8, 0.12);
+    },
+    chime() {
+      tone(659.25, 0.9, "sine", 0.045);
+      tone(987.77, 1.1, "sine", 0.028, 0.08);
+      tone(1318.5, 0.8, "triangle", 0.012, 0.16);
+    },
+    kanao() {
+      tone(523.25, 0.7, "sine", 0.035);
+      tone(659.25, 0.8, "sine", 0.025, 0.1);
+      noiseBurst(0.4, 0.03, "bandpass", 1400, 1.1, 0.04);
+    },
+    mikasa() {
+      noiseBurst(0.45, 0.07, "bandpass", 520, 0.7);
+      tone(196, 0.4, "sine", 0.04);
+      tone(293.66, 0.5, "triangle", 0.02, 0.08);
+    },
+    misa() {
+      tone(587.33, 0.45, "sine", 0.04);
+      tone(739.99, 0.5, "sine", 0.03, 0.08);
+      tone(880, 0.55, "triangle", 0.018, 0.16);
     },
     stop() {
       try {

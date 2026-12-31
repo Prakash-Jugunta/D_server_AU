@@ -29,6 +29,7 @@ import RoxxGreetingCard from "../components/RoxxGreetingCard";
 import RuGreetingCard from "../components/RuGreetingCard";
 import JkGreetingCard from "../components/JkGreetingCard";
 import LeaderGreetingCard from "../components/LeaderGreetingCard";
+import QueenGreetingCard from "../components/QueenGreetingCard";
 import { unlockLeaderAudio } from "../components/leaderGreetingAudio";
 import SnakeHub from "../components/games/SnakeHub";
 
@@ -39,8 +40,9 @@ const ROXX_DISCORD_ID = "1495085350710939670";
 const RU_DISCORD_ID = "1387064264552087673";
 const JK_DISCORD_ID = "863071631961620500";
 const LEADER_DISCORD_ID = "1165706196729221301";
+const QUEEN_DISCORD_ID = "1523702523305656370";
 
-const DEV_GREET_TARGETS = ["leader", "silkypin", "tree", "vii", "roxx", "ru", "jk"] as const;
+const DEV_GREET_TARGETS = ["leader", "queen", "silkypin", "tree", "vii", "roxx", "ru", "jk"] as const;
 type DevGreetTarget = (typeof DEV_GREET_TARGETS)[number];
 
 function readDevGreet(): DevGreetTarget | null {
@@ -111,6 +113,7 @@ function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
   // Identify the logged-in member. DEV ?greet= overrides the greeting only.
   const devGreet = readDevGreet();
   const isLeader = devGreet ? devGreet === "leader" : user?.id === LEADER_DISCORD_ID;
+  const isQueen = devGreet ? devGreet === "queen" : user?.id === QUEEN_DISCORD_ID;
   const isSilkypin = devGreet ? devGreet === "silkypin" : user?.id === SILKYPIN_DISCORD_ID;
   const isTree = devGreet ? devGreet === "tree" : user?.id === TREE_DISCORD_ID;
   const isVii = devGreet ? devGreet === "vii" : user?.id === VII_DISCORD_ID;
@@ -201,8 +204,8 @@ function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
 
   // Open greeting popup
   const openGreeting = () => {
+    if (isLeader || isQueen) unlockLeaderAudio();
     if (isLeader) {
-      unlockLeaderAudio();
       queueMicrotask(() => {
         const video = document.querySelector<HTMLVideoElement>("video.leader-video");
         if (!video) return;
@@ -668,7 +671,13 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           onClose={closeGreeting}
         />
       )}
-      {greetingOpen && !isLeader && isNewYear && (
+      {greetingOpen && !isLeader && isQueen && (
+        <QueenGreetingCard
+          name={user?.globalName || user?.username || "Friend"}
+          onClose={closeGreeting}
+        />
+      )}
+      {greetingOpen && !isLeader && !isQueen && isNewYear && (
         <NewYearGreeting
           member={isSilkypin ? "silkypin" : isTree ? "tree" : isVii ? "vii"
             : isRoxx ? "roxx" : isRu ? "ru" : isJk ? "jk" : "everyone"}
@@ -676,7 +685,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           onClose={closeGreeting}
         />
       )}
-      {greetingOpen && !isLeader && !isNewYear && (
+      {greetingOpen && !isLeader && !isQueen && !isNewYear && (
         <div
           className="greeting-overlay"
           onClick={closeGreeting}

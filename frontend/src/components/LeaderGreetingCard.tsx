@@ -7,6 +7,7 @@ import tanjiroPortrait from "../assets/leader/tanjiro.jpg";
 import erenPortrait from "../assets/leader/eren.jpg";
 import lightPortrait from "../assets/leader/light.jpg";
 import { getLeaderAudio, unlockLeaderAudio } from "./leaderGreetingAudio";
+import { AnimePortraitStage } from "./AnimePortraitStage";
 import "./LeaderGreetingCard.css";
 
 type Phase = "cinematic" | "poster" | "buttons" | "character";
@@ -73,7 +74,6 @@ export default function LeaderGreetingCard({
   const finishedRef = useRef(false);
 
   const showButtons = phase === "buttons" || phase === "character";
-  const selected = ANIMES.find((item) => item.id === anime) ?? null;
   const crewShown = crewCountAt(time);
   const showCaption = !reduced && phase === "cinematic" && time >= 0.5 && time < 9.2;
   const showTitle = reduced || phase === "poster" || (phase === "cinematic" && time >= 17.5);
@@ -112,6 +112,12 @@ export default function LeaderGreetingCard({
     audio.current = getLeaderAudio();
     closeRef.current?.focus();
     unlockLeaderAudio();
+    return () => {
+      audio.current.stop();
+    };
+  }, []);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (anime) {
@@ -122,10 +128,7 @@ export default function LeaderGreetingCard({
       onClose();
     };
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      audio.current.stop();
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [anime, onClose]);
 
   useEffect(() => {
@@ -267,57 +270,30 @@ export default function LeaderGreetingCard({
           </div>
         )}
 
-        {showButtons && !selected && (
-          <div className="leader-after">
-            <span className="leader-kicker">The Founder</span>
-            <p className="leader-display-title">{seasonal("Merry Christmas")}, {name}</p>
-            <p className="leader-after-copy">
-              You built this lobby, climbed first, and brought everyone with you.
-              Three allies from the stories you love have a word for their leader.
-            </p>
-            <div className="leader-anime-grid">
-              {ANIMES.map(({ id, title, character, portrait }) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`leader-anime-btn anime-${id}`}
-                  onClick={() => void openAnime(id)}
-                >
-                  <img className="leader-anime-art" src={portrait} alt="" />
-                  <strong>{character}</strong>
-                  <span>{title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {selected && (
-          <div className={`leader-character anime-${selected.id}`} role="dialog" aria-labelledby="leader-character-name">
-            <div className={`leader-fx fx-${selected.id}`} aria-hidden="true">
-              {selected.id === "tanjiro" && <span className="fx-ripple" />}
-              {selected.id === "eren" && <span className="fx-dash" />}
-              {selected.id === "light" && (
-                <>
-                  <span className="fx-page page-a" />
-                  <span className="fx-page page-b" />
-                  <span className="fx-page page-c" />
-                </>
-              )}
-            </div>
-            <img
-              className="leader-character-art"
-              src={selected.portrait}
-              alt={`Portrait of ${selected.character}`}
-            />
-            <div className="leader-speech">
-              <h3 id="leader-character-name">{selected.character}</h3>
-              <p>{selected.line}</p>
-            </div>
-            <button type="button" className="leader-back" onClick={backToButtons}>
-              Back to the crew's greetings
-            </button>
-          </div>
+        {showButtons && (
+          <AnimePortraitStage
+            eyebrow="The Founder"
+            headline={`${seasonal("Merry Christmas")}, ${name}`}
+            copy="You built this lobby, climbed first, and brought everyone with you. Three allies from the stories you love have a word for their leader."
+            cards={ANIMES}
+            selectedId={anime}
+            onSelect={(id) => void openAnime(id as AnimeId)}
+            onBack={backToButtons}
+            backLabel="Back to the crew's greetings"
+            renderFx={(id) => (
+              <>
+                {id === "tanjiro" && <span className="fx-ripple" />}
+                {id === "eren" && <span className="fx-dash" />}
+                {id === "light" && (
+                  <>
+                    <span className="fx-page page-a" />
+                    <span className="fx-page page-b" />
+                    <span className="fx-page page-c" />
+                  </>
+                )}
+              </>
+            )}
+          />
         )}
       </div>
     </div>

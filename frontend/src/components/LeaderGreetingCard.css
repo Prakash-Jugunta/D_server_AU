@@ -262,6 +262,9 @@
 .leader-anime-btn.anime-tanjiro { box-shadow: 0 0 0 1px rgba(64, 196, 180, 0.28), 0 12px 28px rgba(32, 140, 150, 0.18); }
 .leader-anime-btn.anime-eren { box-shadow: 0 0 0 1px rgba(120, 168, 78, 0.3), 0 12px 28px rgba(168, 122, 48, 0.16); }
 .leader-anime-btn.anime-light { box-shadow: 0 0 0 1px rgba(164, 36, 42, 0.34), 0 12px 28px rgba(120, 18, 24, 0.22); }
+.leader-anime-btn.anime-kanao { box-shadow: 0 0 0 1px rgba(214, 168, 220, 0.4), 0 12px 28px rgba(168, 120, 196, 0.22); }
+.leader-anime-btn.anime-mikasa { box-shadow: 0 0 0 1px rgba(176, 42, 52, 0.42), 0 12px 28px rgba(140, 28, 36, 0.22); }
+.leader-anime-btn.anime-misa { box-shadow: 0 0 0 1px rgba(232, 96, 128, 0.4), 0 12px 28px rgba(196, 48, 84, 0.22); }
 
 .leader-anime-btn:hover { transform: translateY(-4px); }
 
@@ -309,6 +312,136 @@
 .anime-tanjiro .leader-character-art { box-shadow: 0 0 40px rgba(56, 196, 186, 0.35); }
 .anime-eren .leader-character-art { box-shadow: 0 0 40px rgba(150, 168, 72, 0.32); }
 .anime-light .leader-character-art { box-shadow: 0 0 40px rgba(164, 36, 42, 0.38); }
+.anime-kanao .leader-character-art { box-shadow: 0 0 40px rgba(206, 160, 220, 0.4); }
+.anime-mikasa .leader-character-art { box-shadow: 0 0 40px rgba(176, 42, 52, 0.4); }
+.anime-misa .leader-character-art { box-shadow: 0 0 40px rgba(232, 96, 128, 0.4); }
+
+.queen-modal {
+  background:
+    radial-gradient(circle at 80% 0%, rgba(214, 150, 176, 0.16), transparent 42%),
+    #100e14;
+}
+
+.queen-ambience {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.queen-petal {
+  position: absolute;
+  top: -18px;
+  width: 10px;
+  height: 14px;
+  border-radius: 80% 0 80% 0;
+  opacity: 0.55;
+  animation: queen-fall 11s linear infinite;
+}
+
+.petal-0 { background: #f0c4d4; }
+.petal-1 { background: #e8d6b0; width: 6px; height: 6px; border-radius: 50%; }
+.petal-2 { background: #d7b4e4; }
+.petal-3 { background: #f4efe6; width: 5px; height: 5px; border-radius: 50%; }
+
+@keyframes queen-fall {
+  from { transform: translateY(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.6; }
+  to { transform: translateY(110vh) rotate(220deg); opacity: 0; }
+}
+
+.queen-modal .leader-after,
+.queen-modal .leader-character {
+  position: relative;
+  z-index: 2;
+}
+
+.queen-modal .leader-toolbar {
+  z-index: 3;
+}
+
+.queen-modal .leader-fx {
+  z-index: 3;
+}
+
+.fx-butterfly {
+  position: absolute;
+  width: 34px;
+  height: 24px;
+  opacity: 0.92;
+  animation: fx-flutter 3.2s ease-in-out both;
+}
+
+.fx-butterfly::before,
+.fx-butterfly::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 16px;
+  height: 20px;
+  border-radius: 80% 20% 70% 30%;
+  background: #e7c4f0;
+  box-shadow: 0 0 10px rgba(214, 168, 220, 0.55);
+}
+
+.fx-butterfly::before { left: 0; transform: rotate(-18deg); }
+.fx-butterfly::after { right: 0; transform: scaleX(-1) rotate(-18deg); }
+
+.fly-a { left: 14%; top: 26%; }
+.fly-b { left: 74%; top: 20%; animation-delay: 0.15s; }
+.fly-b::before, .fly-b::after { background: #f0c4d4; }
+.fly-c { left: 60%; top: 56%; animation-delay: 0.28s; }
+
+.fx-scarf {
+  position: absolute;
+  left: -10%;
+  top: 38%;
+  width: 120%;
+  height: 18px;
+  background: linear-gradient(90deg, transparent, rgba(168, 36, 46, 0.55), transparent);
+  filter: blur(1px);
+  animation: fx-dash 0.9s ease-out both;
+}
+
+.fx-heart {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ef6f8d;
+  transform: rotate(45deg);
+  animation: fx-heart 1.8s ease-out both;
+}
+
+.fx-heart::before,
+.fx-heart::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ef6f8d;
+}
+
+.fx-heart::before { left: -7px; }
+.fx-heart::after { top: -7px; }
+
+.heart-a { left: 18%; top: 24%; }
+.heart-b { left: 76%; top: 30%; animation-delay: 0.12s; }
+.heart-c { left: 48%; top: 16%; animation-delay: 0.22s; }
+
+@keyframes fx-flutter {
+  from { transform: translateY(12px) scale(0.6); opacity: 0; }
+  22% { opacity: 0.95; }
+  68% { opacity: 0.85; }
+  to { transform: translateY(-28px) translateX(18px); opacity: 0; }
+}
+
+@keyframes fx-heart {
+  from { transform: rotate(45deg) translateY(16px) scale(0.4); opacity: 0; }
+  35% { opacity: 0.9; }
+  to { transform: rotate(45deg) translateY(-28px) scale(1); opacity: 0; }
+}
 
 @keyframes leader-portrait-in {
   from { opacity: 0; transform: translateY(18px) scale(0.96); }
@@ -411,7 +544,11 @@
   .leader-character-art,
   .fx-ripple,
   .fx-dash,
-  .fx-page {
+  .fx-page,
+  .queen-petal,
+  .fx-butterfly,
+  .fx-scarf,
+  .fx-heart {
     animation: none !important;
   }
 }
