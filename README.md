@@ -45,6 +45,18 @@ Vite proxies `/api`, `/oauth2`, `/login`, and `/ws` to `http://localhost:8080`.
 
 Open `http://localhost:5173`.
 
+### Multiplayer Snake locally
+
+1. Start the backend with the `dev` profile and the frontend as above.
+2. Sign in. With `dev`, open `http://localhost:5173/dashboard?devRole=admin` in one window and `http://localhost:5173/dashboard?devRole=member` in another. `tree` and `vii` also work. `POST /api/dev/login` accepts the same roles.
+3. Open the dashboard **Game** tab, choose **Multiplayer**, and create a room.
+4. In the second window, join with the 6-character code or Quick join.
+5. The host starts the match. Arrow keys / WASD or the on-screen pad steer. Late joiners spectate until the next round.
+
+The browser talks to `/ws/snake` on the backend. Vite already proxies `/ws` to `localhost:8080`. Production still needs `REALTIME_PUBLIC_URL` so the page can open `wss://…/ws/snake` on Render; Vercel cannot host the socket.
+
+Two windows are enough to start a match. A third window as `tree` or `vii` is useful for a 3-player round.
+
 ## Environment variables
 
 ### Render (backend)
@@ -76,7 +88,7 @@ The frontend keeps using relative `/api` calls. Vercel already rewrites those to
 | --- | --- | --- |
 | none required | | Existing Vercel project settings can stay as they are |
 
-Optional: if you later add a `VITE_` variable, rebuild the frontend after setting it. The current production WebSocket fallback is `wss://the-lobby-backend-pv9d.onrender.com/ws/connect-four` when the backend does not advertise `REALTIME_PUBLIC_URL`.
+Optional: if you later add a `VITE_` variable, rebuild the frontend after setting it. When the backend does not advertise `REALTIME_PUBLIC_URL`, the production WebSocket fallbacks are `wss://the-lobby-backend-sg.onrender.com/ws/connect-four` and `wss://the-lobby-backend-sg.onrender.com/ws/snake`.
 
 ## Deploy notes
 
@@ -130,11 +142,11 @@ cd backend
 bash ./mvnw test
 ```
 
-The smoke tests cover health, auth, movie posting and likes, game recommendation validation, admin authorization, and room management.
+The smoke tests cover health, auth, movie posting and likes, game recommendation validation, admin authorization, and room management. Snake engine, room lifecycle, and a three-client WebSocket match are covered under `backend/src/test/java/com/discordwebsite/backend/snake`.
 
 ## New routes
 
-- `/dashboard` member home, including the original greeting cards and Snake
+- `/dashboard` member home, including the original greeting cards and Snake (single player and multiplayer)
 - `/dashboard/movies`
 - `/dashboard/games`
 - `/dashboard/play` and `/dashboard/play/:code`

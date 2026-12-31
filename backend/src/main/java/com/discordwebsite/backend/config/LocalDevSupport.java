@@ -45,6 +45,7 @@ public class LocalDevSupport implements ApplicationRunner {
         userRepository.save(new LobbyUser("admin-user", "prakash", "Prakash", null, now));
         userRepository.save(new LobbyUser("crew-jk", "jk", "JK", null, now));
         userRepository.save(new LobbyUser("crew-tree", "tree", "Tree", null, now));
+        userRepository.save(new LobbyUser("crew-vii", "vii", "Vii", null, now));
 
         movieRepository.save(new MovieRecommendation(
                 "crew-jk",

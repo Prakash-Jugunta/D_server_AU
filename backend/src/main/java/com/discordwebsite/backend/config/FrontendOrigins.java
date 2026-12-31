@@ -12,6 +12,7 @@ final class FrontendOrigins {
     static List<String> allowedOrigins(String frontendUrl) {
         LinkedHashSet<String> origins = new LinkedHashSet<>();
         origins.add("http://localhost:5173");
+        origins.add("http://127.0.0.1:5173");
         origins.add("https://d-server-au.vercel.app");
         if (frontendUrl != null && !frontendUrl.isBlank()) {
             origins.add(stripTrailingSlash(frontendUrl.trim()));
