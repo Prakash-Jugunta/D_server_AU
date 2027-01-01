@@ -1,0 +1,507 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap");
+
+.jk-heart-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(4, 8, 22, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.jk-heart-modal {
+  position: relative;
+  width: min(940px, 96vw);
+  max-height: 94vh;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #080f24;
+  border: 3px solid #2b4a7a;
+  box-shadow:
+    0 0 0 3px #040814,
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 42px rgba(66, 217, 255, 0.16);
+  color: #eef6ff;
+  font-family: "DM Sans", "Outfit", system-ui, sans-serif;
+}
+
+.jk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Toolbar */
+.jk-toolbar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jk-icon-btn,
+.jk-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border: 2px solid rgba(139, 242, 255, 0.45);
+  background: rgba(6, 13, 32, 0.82);
+  color: #e6fbff;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.jk-icon-btn {
+  width: 36px;
+}
+
+.jk-skip-btn {
+  padding: 0 12px;
+  font-family: "Silkscreen", monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.jk-icon-btn:hover,
+.jk-skip-btn:hover {
+  border-color: #8bf2ff;
+  background: rgba(18, 42, 74, 0.92);
+  transform: translateY(-1px);
+}
+
+/* Cinematic video phase */
+.jk-cinematic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050918;
+  overflow: hidden;
+}
+
+.jk-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.jk-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 24, 0.42) 0%, transparent 28%, transparent 62%, rgba(5, 9, 24, 0.86) 100%);
+}
+
+.jk-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  max-width: min(88%, 680px);
+  text-align: center;
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(12px, 1.8vw, 17px);
+  line-height: 1.5;
+  color: #e8fcff;
+  background: rgba(6, 12, 30, 0.78);
+  border: 2px solid rgba(102, 227, 255, 0.55);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+  animation: jk-fade-up 0.45s ease-out both;
+}
+
+.jk-crew-pills {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  width: min(92%, 720px);
+}
+
+.jk-crew-pills li {
+  padding: 6px 11px;
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(11px, 1.4vw, 14px);
+  background: rgba(6, 12, 30, 0.86);
+  border: 2px solid #66e3ff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65);
+  animation: jk-pop-in 0.35s ease-out both;
+}
+
+.jk-titlecard {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 24px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 9, 24, 0.9) 42%, rgba(5, 9, 24, 0.96) 100%);
+  animation: jk-fade-up 0.55s ease-out both;
+}
+
+.jk-kicker {
+  display: inline-block;
+  font-family: "Silkscreen", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #66e3ff;
+}
+
+.jk-display-title {
+  margin: 0;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(28px, 5vw, 50px);
+  line-height: 1.2;
+  color: #ffd95a;
+  text-shadow: 0 4px 0 #4a2d00, 0 0 24px rgba(255, 217, 90, 0.45);
+}
+
+.jk-title-line {
+  margin: 0;
+  font-size: clamp(14px, 1.8vw, 18px);
+  color: #e6f6ff;
+  letter-spacing: 0.01em;
+}
+
+.jk-action-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  padding: 12px 22px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  color: #061326;
+  background: #66e3ff;
+  border: 3px solid #d6fbff;
+  box-shadow: 0 4px 0 #145b78;
+  cursor: pointer;
+}
+
+/* Interactive pixel-art tree stage */
+.jk-tree-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 22px 20px;
+  max-height: 94vh;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 0%, #12214a 0%, #080f24 68%);
+}
+
+.jk-tree-header {
+  text-align: center;
+  max-width: 640px;
+  padding-right: 40px;
+  padding-left: 40px;
+}
+
+.jk-stage-title {
+  margin: 6px 0 4px;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(12px, 1.8vw, 17px);
+  line-height: 1.5;
+  color: #ffd95a;
+  text-shadow: 0 2px 0 #3a2400;
+}
+
+.jk-stage-sub {
+  margin: 0;
+  font-size: 14px;
+  color: #b7d2f2;
+}
+
+.jk-canvas-frame {
+  position: relative;
+  width: min(720px, 100%);
+  aspect-ratio: 240 / 150;
+  border: 3px solid #2b4a7a;
+  box-shadow: 0 0 0 3px #040814, 0 12px 32px rgba(0, 0, 0, 0.55);
+  background: #060b1c;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jk-canvas-frame.is-drop-target {
+  border-color: #66f0ff;
+  box-shadow: 0 0 0 3px #040814, 0 0 26px rgba(102, 240, 255, 0.55);
+}
+
+.jk-canvas-frame.is-full-bloom {
+  border-color: #ffd95a;
+  box-shadow: 0 0 0 3px #040814, 0 0 32px rgba(255, 217, 90, 0.32);
+}
+
+.jk-tree-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.jk-branch-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 7px;
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(9px, 1.25vw, 12px);
+  color: rgba(186, 206, 235, 0.52);
+  background: rgba(6, 11, 28, 0.72);
+  border: 1px solid rgba(114, 140, 184, 0.35);
+  pointer-events: none;
+  transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.jk-branch-tag.is-lit {
+  background: rgba(6, 12, 28, 0.9);
+  border-width: 2px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.jk-tree-sign {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(9px, 1.15vw, 11px);
+  letter-spacing: 0.08em;
+  color: #ffe8a3;
+  background: #472c1b;
+  border: 2px solid #8a5a36;
+  box-shadow: 0 2px 0 #1f120a;
+  pointer-events: none;
+}
+
+.jk-bloom-feed {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10px;
+}
+
+.jk-bloom-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #edf7ff;
+  animation: jk-fade-up 0.3s ease-out both;
+}
+
+.jk-bloom-line.is-hint {
+  color: #8ba6cc;
+}
+
+.jk-water-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jk-water-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  background: linear-gradient(180deg, #12365c 0%, #0b223d 100%);
+  border: 2px solid #66e3ff;
+  box-shadow: 0 4px 0 #071629, 0 0 18px rgba(102, 227, 255, 0.25);
+  color: #e9fcff;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.jk-water-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #071629, 0 0 24px rgba(102, 227, 255, 0.42);
+}
+
+.jk-water-btn.is-dragging {
+  cursor: grabbing;
+  opacity: 0.65;
+}
+
+.jk-pixel-avatar {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}
+
+.jk-water-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.jk-water-btn-text strong {
+  font-family: "Silkscreen", monospace;
+  font-size: 13px;
+  color: #9ef7ff;
+}
+
+.jk-water-btn-text small {
+  font-size: 12px;
+  color: #b7d7f0;
+}
+
+.jk-letter-toggle {
+  padding: 10px 18px;
+  font-family: "Silkscreen", monospace;
+  font-size: 13px;
+  color: #081226;
+  background: #ffd95a;
+  border: 2px solid #fff4bd;
+  box-shadow: 0 4px 0 #6b4b00;
+  cursor: pointer;
+}
+
+.jk-drag-ghost {
+  position: fixed;
+  z-index: 1400;
+  transform: translate(-50%, -50%) scale(1.18);
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgba(102, 240, 255, 0.85));
+}
+
+/* Sincere letter overlay from Prakash */
+.jk-letter-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 10, 26, 0.78);
+  backdrop-filter: blur(4px);
+  animation: jk-fade-up 0.35s ease-out both;
+}
+
+.jk-letter-card {
+  width: min(520px, 94%);
+  padding: 24px 26px;
+  background: #0d1836;
+  border: 3px solid #ffd95a;
+  box-shadow: 0 0 0 3px #050a1a, 0 20px 44px rgba(0, 0, 0, 0.7);
+  text-align: left;
+}
+
+.jk-letter-heading {
+  margin: 8px 0 14px;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(12px, 1.8vw, 15px);
+  line-height: 1.6;
+  color: #ffd95a;
+}
+
+.jk-letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jk-letter-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #eaf3ff;
+}
+
+.jk-letter-sig {
+  margin: 16px 0 18px;
+  font-family: "Silkscreen", monospace;
+  font-size: 14px;
+  color: #66e3ff;
+  text-align: right;
+}
+
+.jk-letter-close {
+  display: inline-block;
+  padding: 9px 14px;
+  font-family: "Silkscreen", monospace;
+  font-size: 12px;
+  color: #e9fcff;
+  background: #162b57;
+  border: 2px solid #66e3ff;
+  cursor: pointer;
+}
+
+@keyframes jk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jk-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .jk-tree-stage {
+    padding: 16px 12px 16px;
+  }
+  .jk-caption {
+    bottom: 16px;
+    padding: 8px 12px;
+  }
+  .jk-letter-card {
+    padding: 18px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jk-caption,
+  .jk-crew-pills li,
+  .jk-titlecard,
+  .jk-bloom-line,
+  .jk-letter-backdrop {
+    animation: none;
+  }
+}

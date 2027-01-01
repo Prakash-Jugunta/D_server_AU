@@ -34,6 +34,8 @@ import GameErrorBoundary from "../components/games/GameErrorBoundary";
 import LeaderGreetingCard from "../components/LeaderGreetingCard";
 import QueenGreetingCard from "../components/QueenGreetingCard";
 import { unlockLeaderAudio } from "../components/leaderGreetingAudio";
+import JkHeartGreetingCard from "../components/JkHeartGreetingCard";
+import { unlockJkAudio } from "../components/jkGreetingAudio";
 
 const SILKYPIN_DISCORD_ID = "1474366921859399722";
 const TREE_DISCORD_ID = "1113772343207141406";
@@ -45,6 +47,7 @@ const LEADER_DISCORD_ID = "1165706196729221301";
 const QUEEN_DISCORD_ID = "1523702523305656370";
 const LEADER_NAME = "Prakash";
 const QUEEN_NAME = "Mikasa";
+const JK_NAME = "JK";
 
 const DEV_GREET_TARGETS = ["leader", "queen", "silkypin", "tree", "vii", "roxx", "ru", "jk"] as const;
 type DevGreetTarget = (typeof DEV_GREET_TARGETS)[number];
@@ -219,6 +222,15 @@ function DashBoard({ adminRoute = false }: { adminRoute?: boolean }) {
   // Open greeting popup
   const openGreeting = () => {
     if (isLeader || isQueen) unlockLeaderAudio();
+    if (isJk) {
+      unlockJkAudio();
+      queueMicrotask(() => {
+        const video = document.querySelector<HTMLVideoElement>("video.jk-video");
+        if (!video) return;
+        video.muted = true;
+        void video.play().catch(() => undefined);
+      });
+    }
     if (isLeader) {
       queueMicrotask(() => {
         const video = document.querySelector<HTMLVideoElement>("video.leader-video");
@@ -693,7 +705,14 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           onClose={closeGreeting}
         />
       )}
-      {greetingOpen && !isLeader && !isQueen && isNewYear && (
+      {greetingOpen && !isLeader && !isQueen && isJk && (
+        <JkHeartGreetingCard
+          name={JK_NAME}
+          avatarUrl={user?.avatarUrl ?? null}
+          onClose={closeGreeting}
+        />
+      )}
+      {greetingOpen && !isLeader && !isQueen && !isJk && isNewYear && (
         <NewYearGreeting
           member={isSilkypin ? "silkypin" : isTree ? "tree" : isVii ? "vii"
             : isRoxx ? "roxx" : isRu ? "ru" : isJk ? "jk" : "everyone"}
@@ -701,7 +720,7 @@ And a special thanks to JK for his infinite enthusiasm (and, of course, infinite
           onClose={closeGreeting}
         />
       )}
-      {greetingOpen && !isLeader && !isQueen && !isNewYear && (
+      {greetingOpen && !isLeader && !isQueen && !isJk && !isNewYear && (
         <div
           className="greeting-overlay"
           onClick={closeGreeting}
